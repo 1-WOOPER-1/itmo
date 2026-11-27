@@ -1,0 +1,649 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ 7.32-2017 ---
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+
+% Предотвращение растягивания страницы по вертикали
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+% --- Интервалы и абзацный отступ по ГОСТ ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Нумерация страниц: по центру снизу, без точки ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Таблицы, списки, графика ---
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=\parindent}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{./}{figures/}}
+
+% --- Перенос URL и ссылки ---
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,pdfencoding=auto]{hyperref}
+
+% Макрос \code с автоматическим переносом длинных путей по слэшам и дефисам
+\DeclareUrlCommand\code{\def\UrlFont{\ttfamily\small}}
+
+% --- Листинги команд ---
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{etoolbox}
+
+\lstset{
+    basicstyle=\ttfamily\small\singlespacing,
+    columns=flexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    tabsize=2,
+    showstringspaces=false,
+    keywordstyle=\bfseries\color{blue!70!black},
+    commentstyle=\itshape\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=none,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+
+% Автоматический запрет разрыва блоков кода между страницами
+\BeforeBeginEnvironment{lstlisting}{\par\needspace{5\baselineskip}\noindent\begin{minipage}{\linewidth}}
+\AfterEndEnvironment{lstlisting}{\end{minipage}\par\vspace{2pt}}
+
+% --- Оформление заголовков по ГОСТ 7.32-2017 ---
+\usepackage{titlesec}
+
+\titleformat{\section}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesection}
+  {1em}
+  {}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsection}
+  {1em}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsubsection}
+  {1em}
+  {}
+
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Подписи к рисункам и таблицам по ГОСТ
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={normalsize},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={normalsize},
+  justification=raggedright,
+  singlelinecheck=false,
+  margin=0pt
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Настройка содержания по ГОСТ (по центру, прописными)
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforesecskip}{4pt}
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{singlespace}
+    \centering
+
+    {\fontsize{10pt}{12pt}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\fontsize{8.5pt}{10.5pt}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+    {\fontsize{11pt}{13pt}\selectfont\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.4cm]
+
+    {\fontsize{11pt}{13pt}\selectfont\bfseries Факультет безопасности информационных технологий}\\[0.3cm]
+
+    {\fontsize{10.5pt}{13pt}\selectfont
+    \textbf{Дисциплина:}\\
+    «Программно-аппаратные средства защиты информации»}
+
+    \vfill
+
+    {\fontsize{12pt}{15pt}\selectfont\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ № 1}\\[0.2cm]
+    {\fontsize{12pt}{15pt}\selectfont\bfseries «Механизмы защиты Unix-систем»}\\[0.15cm]
+    {\fontsize{11pt}{13pt}\selectfont\textbf{Вариант} (Debian GNU/Linux, АС класса 2Б)}
+
+    \vfill
+
+    \begin{flushright}
+      \begin{minipage}{0.65\textwidth}
+        \raggedleft
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Выполнил студент(ы):}\\[0.15cm]
+
+        % 1. Пахомов В. Ю.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Пахомов Владимир Юрьевич~/              & \includegraphics[height=0.8cm]{sign1.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 2. Сивков И. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Сивков Иван Александрович~/             & \includegraphics[height=0.8cm]{sign2.jpg} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 3. Коротаев Я. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Коротаев Ярослав Алексеевич~/           & \includegraphics[height=0.9cm]{sign3.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Блок преподавателя
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Проверил:}\\[0.15cm]
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Чешев Никита Игоревич~/                 & \underline{\hspace{2.6cm}}    \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Отметка и дата
+        {\scriptsize\itshape Отметка о выполнении (один из вариантов:}\\[-0.05cm]
+        {\scriptsize\itshape отлично, хорошо, удовлетворительно, зачтено):}\\[0.1cm]
+        \underline{\hspace{5.2cm}}\\[0.25cm]
+        \underline{\hspace{2.5cm}}\\[-0.05cm]
+        {\scriptsize\itshape Дата\hspace{0.8cm}}
+      \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    {\fontsize{11pt}{13pt}\selectfont
+      Санкт-Петербург\\
+      2026}
+  \end{singlespace}
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\setcounter{page}{2}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+Цель работы~--- практическое освоение базовых механизмов и встроенных подсистем безопасности современных Unix-подобных операционных систем применительно к нормативным требованиям регуляторов в области защиты информации.
+
+Для достижения поставленной цели в рамках работы решаются следующие задачи:
+\begin{itemize}
+  \item Предопределить дистрибутив операционной системы и стек используемых технологий;
+  \item Определить условия и характеристики информационной системы, в составе которой функционирует защищаемый эндпоинт;
+  \item Сформировать перечень требований к подсистемам защиты на основе руководящих документов регуляторов (Гостехкомиссии / ФСТЭК России);
+  \item Выполнить комплексную практическую настройку операционной системы для реализации установленных требований безопасности и провести верификацию примененных механизмов.
+\end{itemize}
+
+Объектом исследования выступает рабочая станция под управлением операционной системы Debian GNU/Linux, которая функционирует в составе автоматизированной системы (АС) класса 2Б. Базовым нормативным документом для формирования профиля защиты выступает Руководящий документ Гостехкомиссии России «Автоматизированные системы. Защита от несанкционированного доступа к информации. Классификация автоматизированных систем и требования по защите информации».
+
+% =========================================================================
+% ОСНОВНОЙ РАЗДЕЛ
+% =========================================================================
+\newpage
+\section{Исследование и настройка защищенности среды Debian GNU/Linux}
+
+\subsection{Предопределить дистрибутив}
+В качестве операционной системы защищаемого узла выбран дистрибутив Debian GNU/Linux (архитектура x86\_64).
+
+Выбор дистрибутива Debian определяет технологический стек для практической реализации установленных требований безопасности:
+\begin{itemize}
+  \item Управление системными службами и процессами инициализации осуществляется через диспетчер \textbf{systemd} с использованием утилиты \code{systemctl};
+  \item Управление программными компонентами производится с помощью пакетного менеджера \textbf{APT} (\code{apt-get} / \code{apt});
+  \item Идентификация, аутентификация и контроль парольной политики обеспечиваются подключаемыми модулями \textbf{PAM} (\code{pam_pwquality}, \code{pam_unix});
+  \item Регистрация системных событий и аудит входа/выхода осуществляются службой \textbf{systemd-journald} совместно с традиционным демоном журналирования \textbf{rsyslog} (с фиксацией событий безопасности в журнале \code{/var/log/auth.log});
+  \item Контроль целостности программных средств и эталонных конфигураций защиты реализуется средствами утилиты GNU Coreutils (\code{sha256sum}).
+\end{itemize}
+
+Основные характеристики используемого лабораторного стенда представлены в таблице~\ref{tab:stand}.
+
+\begin{table}[H]
+  \caption{Параметры лабораторного стенда}
+  \label{tab:stand}
+  \small
+  \begin{tabularx}{\textwidth}{|P{0.42\textwidth}|Y|}
+    \hline
+    \textbf{Параметр}           & \textbf{Значение}                                   \\ \hline
+    Операционная система        & Debian GNU/Linux x86\_64                            \\ \hline
+    Файловая система            & ext4 (с активной поддержкой ACL)                    \\ \hline
+    Сетевое имя рабочей станции & \code{debian-sec}                                   \\ \hline
+    Администратор системы       & \code{labstudent} (права через \code{sudo})         \\ \hline
+    Защищаемый рабочий каталог  & \code{/srv/labdata}                                 \\ \hline
+    Допущенные пользователи     & \code{user1}, \code{user2} (группа \code{labusers}) \\ \hline
+    Тестовый субъект            & \code{outsider} (субъект без допуска к системе)     \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Определить в какой системе расположен защищаемый эндпоинт}
+Согласно выданному заданию, исследуемый эндпоинт функционирует в составе автоматизированной системы класса защищенности 2Б (п.~1.9 РД Гостехкомиссии России).
+
+Класс 2Б принадлежит ко 2-й группе автоматизированных систем. Особенность систем данной группы состоит в том, что в них обрабатывается информация различного уровня конфиденциальности при условии, что все пользователи имеют одинаковые права доступа (полномочия) ко всей этой информации.
+
+В контексте исследуемого эндпоинта данная концепция реализуется следующим образом:
+\begin{enumerate}
+  \item Доступ в операционную систему предоставляется только после успешной идентификации и аутентификации с соблюдением требований к минимальной длине пароля;
+  \item Авторизованные сотрудники (\code{user1} и \code{user2}) имеют равный и полный доступ к общим данным в каталоге \code{/srv/labdata};
+  \item Обеспечивается среда коллективной работы: пользователи могут беспрепятственно читать, создавать и модифицировать документы друг друга;
+  \item Неавторизованные лица (учетная запись \code{outsider}) не имеют доступа к ресурсам защищаемой системы;
+  \item Все события входа, выхода и сбоев аутентификации фиксируются в системном журнале.
+\end{enumerate}
+
+Матрица доступа представлена в таблице~\ref{tab:access}.
+
+\begin{table}[H]
+  \caption{Матрица доступа к защищаемым ресурсам}
+  \label{tab:access}
+  \small
+  \begin{tabularx}{\textwidth}{|P{0.22\textwidth}|Y|Y|Y|}
+    \hline
+    \textbf{Субъект} & \textbf{Доступ в систему} & \textbf{Доступ к данным} & \textbf{Права на данные} \\ \hline
+    \code{user1}     & Разрешен                  & Разрешен                 & Полный (чтение / запись) \\ \hline
+    \code{user2}     & Разрешен                  & Разрешен                 & Полный (чтение / запись) \\ \hline
+    \code{outsider}  & \textbf{Запрещен}         & \textbf{Запрещен}        & \textbf{Запрещен}        \\ \hline
+    \code{root}      & Административный          & Административный         & Полный                   \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Предопределить требования к защите с помощью нормативной базы}
+Для класса 2Б в соответствии с п.~2.7 и п.~2.8 РД Гостехкомиссии России сформирован перечень обязательных технических мер защиты. Сопоставление требований руководящего документа со средствами их реализации в Debian GNU/Linux представлено в таблице~\ref{tab:req}.
+
+\begin{table}[H]
+  \caption{Требования РД АС (класс 2Б, п. 2.8) и средства реализации}
+  \label{tab:req}
+  \small
+  \begin{tabularx}{\textwidth}{|P{0.32\textwidth}|P{0.32\textwidth}|Y|}
+    \hline
+    \textbf{Требование РД АС (п. 2.8)}                   & \textbf{Техническая мера защиты}                                              & \textbf{Инструмент в Debian Linux}                                        \\ \hline
+    \multicolumn{3}{|c|}{\textbf{1. Подсистема управления доступом}}                                                                                                                                                 \\ \hline
+    1.1. Идентификация и аутентификация в систему        & Вход по паролю условно-постоянного действия длиной не менее 6 символов        & Модули PAM (\code{pam_pwquality}), параметры \code{login.defs}            \\ \hline
+    \multicolumn{3}{|c|}{\textbf{2. Подсистема регистрации и учета}}                                                                                                                                                 \\ \hline
+    2.1. Регистрация входа/выхода субъектов в систему    & Журналирование даты, времени, кода субъекта и результата попытки (успех/сбой) & Службы \code{systemd-journald}, \code{rsyslog} (\code{/var/log/auth.log}) \\ \hline
+    2.2. Учет защищаемых носителей информации            & Маркировка носителей и ведение журнала учета (орг.-техн. мера)                & Регламент учета, маркировка накопителей                                   \\ \hline
+    \multicolumn{3}{|c|}{\textbf{3. Подсистема обеспечения целостности}}                                                                                                                                             \\ \hline
+    3.1. Обеспечение неизменности программной среды      & Контроль отсутствия средств разработки и отладки программ                     & Проверка отсутствия пакетов компиляторов и отладчиков                     \\ \hline
+    3.2. Обеспечение целостности программных средств СЗИ & Контроль неизменности конфигурационных файлов и исполняемых компонент СЗИ     & Контрольные суммы SHA-256 (\code{sha256sum})                              \\ \hline
+    3.3. Наличие средств восстановления СЗИ              & Ведение двух копий СЗИ НСД и процедура восстановления                         & Архивирование \code{tar} (\code{gzip}), валидация через \code{diff}       \\ \hline
+    3.4. Периодическое тестирование СЗИ                  & Регламентный контроль работоспособности подсистем защиты                      & Регулярная верификация журналов и контрольных сумм                        \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Выполнить настройку Unix-системы в соответствии с требованиями регуляторов}
+
+\subsubsection{Начальная подготовка системы}
+Для подготовки лабораторного стенда выполнена синхронизация индексов репозиториев и установлены модули контроля парольной политики и утилиты расширенного разграничения прав:
+\begin{lstlisting}[language=bash]
+sudo apt update
+sudo apt install -y acl libpam-pwquality auditd
+\end{lstlisting}
+
+\subsubsection{Настройка подсистемы управления доступом}
+Согласно п.~2.8.1 РД, в классе 2Б осуществляется идентификация и проверка подлинности субъектов доступа при входе в систему по паролю условно-постоянного действия длиной не менее 6 буквенно-цифровых символов.
+
+Для реализации данного нормативного требования в конфигурационный файл \code{/etc/pam.d/common-password} добавлено правило контроля минимальной длины пароля через модуль \code{pam_pwquality.so} (\code{minlen=6}):
+\begin{lstlisting}[language=bash]
+sudo sed -i 's/pam_pwquality.so retry=3/pam_pwquality.so retry=3 minlen=6/' /etc/pam.d/common-password
+grep -E "pam_pwquality|PASS_MIN_LEN" /etc/pam.d/common-password /etc/login.defs
+\end{lstlisting}
+
+Для реализации среды с одинаковыми полномочиями авторизованных сотрудников создана единая рабочая группа \code{labusers} и добавлены учетные записи допущенных пользователей:
+\begin{lstlisting}[language=bash]
+sudo groupadd labusers
+sudo useradd -m -s /bin/bash -G labusers user1
+sudo useradd -m -s /bin/bash -G labusers user2
+sudo passwd user1
+sudo passwd user2
+id user1
+id user2
+\end{lstlisting}
+Команда \code{id} позволяет убедиться, что обе учетные записи включены в единую рабочую группу \code{labusers} (рисунок~\ref{fig:users}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img1.png}
+  \caption{Проверка параметров учетных записей и членства в группе}
+  \label{fig:users}
+\end{figure}
+
+Далее подготовлен общий защищаемый каталог \code{/srv/labdata}. Для исключения блокировки файлов между допущенными пользователями на каталог установлен бит SGID (восьмеричная двойка в начале маски \code{2770}):
+\begin{lstlisting}[language=bash]
+sudo mkdir -p /srv/labdata
+sudo chown root:labusers /srv/labdata
+sudo chmod 2770 /srv/labdata
+sudo sh -c 'printf "la-la-la\n" > /srv/labdata/test.txt'
+sudo chown root:labusers /srv/labdata/test.txt
+sudo chmod 660 /srv/labdata/test.txt
+ls -ld /srv/labdata
+sudo ls -l /srv/labdata/test.txt
+\end{lstlisting}
+Флаг SGID обеспечивает наследование группы-владельца \code{labusers} для всех вновь создаваемых внутри каталога файлов и подкаталогов. Права доступа \code{2770} и \code{660} исключают доступ со стороны субъектов категории \code{others} (рисунок~\ref{fig:perms}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img2.png}
+  \caption{Назначенные права доступа к каталогу и тестовому файлу}
+  \label{fig:perms}
+\end{figure}
+
+Проверка подтверждает, что оба авторизованных пользователя имеют равный доступ и могут беспрепятственно читать содержимое общего документа (рисунок~\ref{fig:read}):
+\begin{lstlisting}[language=bash]
+sudo -u user2 cat /srv/labdata/test.txt
+sudo -u user1 cat /srv/labdata/test.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img3.png}
+  \caption{Успешное чтение документа авторизованными пользователями}
+  \label{fig:read}
+\end{figure}
+
+Затем проверена возможность коллективной модификации данных: пользователь \code{user2} успешно дописывает строку в файл, а \code{user1} считывает обновленное содержимое (рисунок~\ref{fig:write}):
+\begin{lstlisting}[language=bash]
+sudo -u user2 sh -c 'printf "\ngg\n" >> /srv/labdata/test.txt'
+sudo -u user1 cat /srv/labdata/test.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img4.png}
+  \caption{Проверка совместной модификации и чтения файла}
+  \label{fig:write}
+\end{figure}
+
+Для проверки изоляции данных создана тестовая учетная запись \code{outsider}, не состоящая в группе \code{labusers}. При попытке чтения документа операция немедленно блокируется ядром ОС с ошибкой \code{Permission denied} (рисунок~\ref{fig:outsider}):
+\begin{lstlisting}[language=bash]
+sudo useradd -m -s /bin/bash outsider
+id outsider
+sudo -u outsider cat /srv/labdata/test.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img5.png}
+  \caption{Блокировка доступа к защищаемому файлу для постороннего пользователя}
+  \label{fig:outsider}
+\end{figure}
+
+Для решения проблемы ограничивающей маски создания файлов (\code{umask}) и обеспечения автоматического предоставления прав второму пользователю настроены списки контроля доступа POSIX Default ACL:
+\begin{lstlisting}[language=bash]
+sudo setfacl -d -m u::rwx,g::rwx,o::--- /srv/labdata
+getfacl /srv/labdata
+\end{lstlisting}
+Параметр \code{-d} устанавливает правила по умолчанию: все новые объекты автоматически получают маску прав \code{rwx} для группы \code{labusers}, а доступ для остальных пользователей полностью блокируется (рисунок~\ref{fig:acl}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img6.png}
+  \caption{Списки контроля доступа (ACL) по умолчанию для общего каталога}
+  \label{fig:acl}
+\end{figure}
+
+Проверка механизма наследования: пользователь \code{user1} создает новый файл, а пользователь \code{user2} вносит в него изменения без дополнительного вмешательства администратора (рисунок~\ref{fig:inherit}):
+\begin{lstlisting}[language=bash]
+sudo -u user1 sh -c 'printf "created by u1\n" > /srv/labdata/testik.txt'
+sudo -u user2 sh -c 'printf "added by u2\n" >> /srv/labdata/testik.txt'
+sudo -u user1 cat /srv/labdata/testik.txt
+sudo ls -l /srv/labdata/testik.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img7.png}
+  \caption{Автоматическое наследование прав группы для созданного файла}
+  \label{fig:inherit}
+\end{figure}
+
+\subsubsection{Настройка подсистемы регистрации и учета}
+В среде Debian системное журналирование управляется диспетчером \code{systemd-journald} совместно с демоном \code{rsyslog}. Проверка активности служб выполняется через утилиту \code{systemctl}:
+\begin{lstlisting}[language=bash]
+sudo systemctl status rsyslog
+sudo systemctl status systemd-journald
+\end{lstlisting}
+Службы находятся в активном состоянии (\code{active (running)}) (рисунок~\ref{fig:syslog}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img8.png}
+  \caption{Проверка активности служб системного журналирования}
+  \label{fig:syslog}
+\end{figure}
+
+Работоспособность канала журналирования подтверждена отправкой тестового сообщения утилитой \code{logger} и проверкой его наличия в системном журнале:
+\begin{lstlisting}[language=bash]
+logger -t debian-sec "system logging test"
+sudo grep -F "system logging test" /var/log/syslog
+journalctl -t debian-sec --no-pager
+\end{lstlisting}
+Событие успешно зарегистрировано (рисунок~\ref{fig:logger}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img9.png}
+  \caption{Фиксация тестового системного события в журнале}
+  \label{fig:logger}
+\end{figure}
+
+В соответствии с требованиями класса 2Б по обязательной регистрации входа/выхода субъектов доступа выполнена проверка фиксации попыток аутентификации. Для этого инициирован вызов \code{su - user1} со сбоем пароля, после чего выполнен успешный вход:
+\begin{lstlisting}[language=bash]
+su - user1
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img10.png}
+  \caption{Тестирование неудачной и успешной попыток аутентификации}
+  \label{fig:su}
+\end{figure}
+
+В журнале безопасности \code{/var/log/auth.log} зафиксированы факты отказа аутентификации (\code{authentication failure}), а также события открытия и закрытия пользовательской сессии с указанием даты, времени и идентификатора субъекта (рисунок~\ref{fig:authlog}):
+\begin{lstlisting}[language=bash]
+sudo tail -n 20 /var/log/auth.log
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img11.png}
+  \caption{Регистрация событий аутентификации в журнале auth.log}
+  \label{fig:authlog}
+\end{figure}
+
+В соответствии с п.~2.8.2 РД в системе также должен проводиться учет всех защищаемых носителей информации. В условиях лабораторного стенда данная мера реализуется организационно: физической маркировкой внешних и внутренних накопителей с занесением их идентификаторов и серийных номеров в журнал учета (получаемых через \code{lsblk -o NAME,SERIAL,UUID}).
+
+\subsubsection{Настройка подсистемы обеспечения целостности}
+Согласно п.~2.8.3 РД, подсистема обеспечения целостности для класса 2Б включает два основных требования:
+\begin{enumerate}
+  \item \textbf{Обеспечение неизменности программной среды:} подтверждается отсутствием в АС средств разработки и отладки программ во время обработки и хранения защищаемой информации.
+  \item \textbf{Обеспечение целостности программных средств СЗИ НСД:} контроль неизменности файлов конфигурации и исполняемых компонент средств защиты.
+\end{enumerate}
+
+Проверка отсутствия компиляторов, ассемблеров и отладчиков в рабочей среде ОС выполнена с помощью системных запросов:
+\begin{lstlisting}[language=bash]
+which gcc gdb make as ld 2>&1
+dpkg -l | grep -E "build-essential|gcc|gdb" || echo "Средства разработки отсутствуют"
+\end{lstlisting}
+Результаты команд подтвердили отсутствие инструментальных средств разработки ПО на защищаемом узле.
+
+Для реализации контроля целостности средств защиты информации использованы криптографические контрольные суммы по алгоритму SHA-256 (\code{sha256sum}). В качестве эталонного контролируемого объекта СЗИ используется файл конфигурации правил защиты \code{/etc/audit/rules.d/50-labdata.rules}:
+\begin{lstlisting}[language=bash]
+sudo sha256sum /etc/audit/rules.d/50-labdata.rules \
+  | sudo tee /root/labdata-audit.sha256
+sudo sha256sum -c /root/labdata-audit.sha256
+\end{lstlisting}
+Статус \code{OK} подтверждает целостность эталонного файла конфигурации (рисунок~\ref{fig:hashok}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img16.png}
+  \caption{Формирование эталона и валидация целостности конфигурации}
+  \label{fig:hashok}
+\end{figure}
+
+Для проверки надежности механизма смоделировано несанкционированное изменение содержимого файла. Повторная сверка выявила факт модификации и вернула статус \code{FAILED} (рисунок~\ref{fig:hashfail}):
+\begin{lstlisting}[language=bash]
+sudo cp /etc/audit/rules.d/50-labdata.rules /root/lab-test.rules
+sudo sha256sum /root/lab-test.rules | sudo tee /root/lab-test.sha256
+printf '\n# unauthorized change\n' | sudo tee -a /root/lab-test.rules
+sudo sha256sum -c /root/lab-test.sha256
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img17.png}
+  \caption{Обнаружение несанкционированной модификации файла конфигурации}
+  \label{fig:hashfail}
+\end{figure}
+
+\subsubsection{Настройка процедур резервного копирования и восстановления}
+В соответствии с требованиями п.~2.8.3 РД в системе должны быть в наличии средства восстановления СЗИ НСД, предусматривающие \textbf{ведение двух копий программных средств СЗИ}:
+\begin{lstlisting}[language=bash]
+sudo mkdir -p /root/lab-backup /root/lab-restore
+sudo tar -czf /root/lab-backup/audit-config.tar.gz -C /etc audit
+sudo cp /root/lab-backup/audit-config.tar.gz /root/lab-backup/audit-config-copy2.tar.gz
+sudo tar -xzf /root/lab-backup/audit-config.tar.gz -C /root/lab-restore
+sudo diff -rs /etc/audit /root/lab-restore/audit
+\end{lstlisting}
+Созданы две независимые резервные копии эталонных конфигураций СЗИ (\code{audit-config.tar.gz} и \code{audit-config-copy2.tar.gz}). Результат сравнения утилитой \code{diff -rs} подтверждает абсолютную идентичность исходных и восстановленных файлов (сообщение \code{Files are identical}) (рисунок~\ref{fig:backup}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img18.png}
+  \caption{Создание резервного архива и проверка восстановления}
+  \label{fig:backup}
+\end{figure}
+
+Сводные результаты проведенных испытаний подсистем защиты представлены в таблице~\ref{tab:results}.
+
+\begin{table}[H]
+  \caption{Сводные результаты тестирования механизмов защиты класса 2Б}
+  \label{tab:results}
+  \small
+  \begin{tabularx}{\textwidth}{|P{0.32\textwidth}|P{0.36\textwidth}|Y|}
+    \hline
+    \textbf{Проверочное действие}           & \textbf{Фактический результат}                              & \textbf{Иллюстрация / Подтверждение}         \\ \hline
+    Контроль длины пароля $\ge 6$ символов  & Применение политики \code{pam_pwquality}                    & Конфигурация PAM                             \\ \hline
+    Равный доступ к данным (\code{user1,2}) & Беспрепятственное чтение и запись документов                & Рисунки~\ref{fig:read},~\ref{fig:write}      \\ \hline
+    Изоляция каталога данных                & Блокировка доступа субъекта \code{outsider}                 & Рисунок~\ref{fig:outsider}                   \\ \hline
+    Автоматическое наследование прав        & Наследование прав группы через Default ACL                  & Рисунок~\ref{fig:inherit}                    \\ \hline
+    Системное журналирование                & Фиксация тестового события в журнале                        & Рисунок~\ref{fig:logger}                     \\ \hline
+    Регистрация входа и сбоев пароля        & Фиксация времени, UID и сбоя в \code{auth.log}              & Рисунки~\ref{fig:su},~\ref{fig:authlog}      \\ \hline
+    Неизменность программной среды          & Средства разработки (\code{gcc, gdb}) отсутствуют           & Системный опрос пакетов                      \\ \hline
+    Контроль целостности СЗИ                & Статус \code{OK} для эталона, \code{FAILED} при модификации & Рисунки~\ref{fig:hashok},~\ref{fig:hashfail} \\ \hline
+    Восстановление СЗИ (2 копии)            & Побайтовая идентичность (\code{Files are identical})        & Рисунок~\ref{fig:backup}                     \\ \hline
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе выполнения лабораторной работы исследованы встроенные механизмы безопасности операционной системы Debian GNU/Linux и выполнен комплекс практических настроек подсистем защиты информации для обеспечения требований к автоматизированным системам класса защищенности 2Б.
+
+В процессе выполнения работы достигнуты следующие результаты:
+\begin{itemize}
+  \item Настроена подсистема идентификации и аутентификации пользователей с контролем минимальной длины пароля (не менее 6 символов с использованием модуля \code{pam_pwquality}) в соответствии с п.~2.8.1 РД;
+  \item Развернута модель совместной работы авторизованных пользователей 2-й группы на базе групповых полномочий, бита SGID и списков контроля доступа Default ACL, обеспечивающая равный доступ к общим данным (\code{user1} и \code{user2});
+  \item Проверена изоляция рабочего каталога при попытке несанкционированного обращения учетной записи без допуска (\code{outsider});
+  \item Реализовано системное журналирование событий идентификации и аутентификации средствами \code{rsyslog} и \code{systemd-journald} с регистрацией неуспешных попыток входа и сессий пользователей в журнале \code{/var/log/auth.log} согласно п.~2.8.2 РД;
+  \item Подтверждена неизменность программной среды путем проверки отсутствия в ОС средств разработки и отладки программ (п.~2.8.3 РД);
+  \item Настроена подсистема контроля целостности конфигураций СЗИ на базе контрольных сумм SHA-256 и отработан сценарий выявления несанкционированной модификации параметров защиты;
+  \item Протестированы процедуры архивирования (с формированием двух копий СЗИ) и восстановления эталонных конфигурационных файлов безопасности с верификацией побайтовой идентичности.
+\end{itemize}
+
+Результаты контрольного тестирования подтверждают корректность настройки встроенных механизмов безопасности Debian GNU/Linux и их соответствие нормативным требованиям руководящих документов для класса защищенности 2Б.
+
+% =========================================================================
+% СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Список использованных источников}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em, itemsep=4pt]
+  \item Руководящий документ. Автоматизированные системы. Защита от несанкционированного доступа к информации. Классификация автоматизированных систем и требования по защите информации : утв. решением Гостехкомиссии России от 30.03.1992. Разделы 1.9, 2.7, 2.8. -- Текст : электронный.
+  \item ГОСТ 7.32--2017. Система стандартов по информации, библиотечному и издательскому делу. Отчет о научно-исследовательской работе. Структура и правила оформления. -- Москва : Стандартинформ, 2017. -- 28 с.
+  \item Debian Administrator's Handbook / R. Hertzog, R. Mas. -- Freexian, 2023. -- URL: \url{https://debian-handbook.info/} (дата обращения: 20.09.2026).
+  \item systemd.service(5) --- service unit configuration // Debian Manpages. -- URL: \url{https://manpages.debian.org/service} (дата обращения: 20.09.2026).
+  \item pam\_pwquality(8) --- PAM module to perform password quality checking // Linux manual pages. -- URL: \url{https://man7.org/linux/man-pages/man8/pam_pwquality.8.html} (дата обращения: 20.09.2026).
+  \item acl(5) --- Access Control Lists // Linux manual pages. -- URL: \url{https://man7.org/linux/man-pages/man5/acl.5.html} (дата обращения: 20.09.2026).
+  \item sha256sum(1) --- compute and check SHA256 message digest // GNU Coreutils. -- URL: \url{https://man7.org/linux/man-pages/man1/sha256sum.1.html} (дата обращения: 20.09.2026).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,735 @@
+% !TeX program = xelatex
+\documentclass[a4paper]{article}
+\usepackage[fontsize=14pt]{scrextend}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ 7.32-2017 ---
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+
+% Предотвращение растягивания страницы по вертикали
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+% --- Интервалы и абзацный отступ по ГОСТ ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Нумерация страниц: по центру снизу, без точки ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Таблицы, списки, графика ---
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{./}{figures/}}
+
+% --- Перенос URL и ссылки ---
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,pdfencoding=auto]{hyperref}
+
+% Макрос \code с автоматическим переносом путей
+\DeclareUrlCommand\code{\def\UrlFont{\ttfamily\small}}
+
+% --- Оформление заголовков по ГОСТ 7.32-2017 ---
+\usepackage{titlesec}
+
+\titleformat{\section}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesection}
+  {1em}
+  {}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsection}
+  {1em}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsubsection}
+  {1em}
+  {}
+
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Подписи к рисункам и таблицам по ГОСТ
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={normalsize},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={normalsize},
+  justification=raggedright,
+  singlelinecheck=false,
+  margin=0pt
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Настройка содержания по ГОСТ (по центру, прописными)
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforesecskip}{4pt}
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{singlespace}
+    \centering
+
+    {\fontsize{10pt}{12pt}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\fontsize{8.5pt}{10.5pt}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+    {\fontsize{11pt}{13pt}\selectfont\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.4cm]
+
+    {\fontsize{11pt}{13pt}\selectfont\bfseries Факультет безопасности информационных технологий}\\[0.3cm]
+
+    {\fontsize{10.5pt}{13pt}\selectfont
+    \textbf{Дисциплина:}\\
+    «Программно-аппаратные средства защиты информации»}
+
+    \vfill
+
+    {\fontsize{12pt}{15pt}\selectfont\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ № 2}\\[0.2cm]
+    {\fontsize{12pt}{15pt}\selectfont\bfseries «Системы обеспечения информационной безопасности от НСД»}\\[0.15cm]
+    {\fontsize{11pt}{13pt}\selectfont\textbf{Тема:} Исследование и настройка СЗИ от НСД Dallas Lock 8.0 и Secret Net}
+
+    \vfill
+
+    \begin{flushright}
+      \begin{minipage}{0.65\textwidth}
+        \raggedleft
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Выполнил студент(ы):}\\[0.15cm]
+
+        % 1. Пахомов В. Ю.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Пахомов Владимир Юрьевич~/              & \includegraphics[height=0.8cm]{sign1.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 2. Сивков И. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Сивков Иван Александрович~/             & \includegraphics[height=0.8cm]{sign2.jpg} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 3. Коротаев Я. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Коротаев Ярослав Алексеевич~/           & \includegraphics[height=0.9cm]{sign3.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Блок преподавателя
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Проверил:}\\[0.15cm]
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Чешев Никита Игоревич~/                 & \underline{\hspace{2.6cm}}    \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Отметка и дата
+        {\scriptsize\itshape Отметка о выполнении (один из вариантов:}\\[-0.05cm]
+        {\scriptsize\itshape отлично, хорошо, удовлетворительно, зачтено):}\\[0.1cm]
+        \underline{\hspace{5.2cm}}\\[0.25cm]
+        \underline{\hspace{2.5cm}}\\[-0.05cm]
+        {\scriptsize\itshape Дата\hspace{0.8cm}}
+      \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    {\fontsize{11pt}{13pt}\selectfont
+      Санкт-Петербург\\
+      2026}
+  \end{singlespace}
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\setcounter{page}{2}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+\textbf{Цель работы}~--- практическое ознакомление с архитектурой, механизмами функционирования и методами администрирования программных комплексов защиты информации от несанкционированного доступа «Dallas Lock 8.0-K» и «Secret Net».
+
+Для достижения поставленной цели решаются следующие задачи:
+\begin{itemize}
+  \item Изучить функциональные возможности, архитектуру и модули СЗИ от НСД Dallas Lock 8.0-K и Secret Net;
+  \item Выполнить комплекс практических настроек СЗИ от НСД Dallas Lock 8.0: создание учетных записей, настройка уровней доступа, параметров фильтрации журналов аудита, контроля целостности ресурсов, блокировки смены сессий, прозрачного криптографического преобразования данных и блокировки несанкционированных расширений файлов;
+  \item Провести функциональное тестирование подсистем самодиагностики и процедур создания резервных копий СЗИ Dallas Lock;
+  \item Выполнить комплекс практических настроек СЗИ от НСД Secret Net: развернуть иерархическую структуру каталогов под управлением файловой системы NTFS, исследовать механизмы наследования меток конфиденциальности и полномочного разграничения доступа;
+  \item Сконфигурировать механизм замкнутой программной среды (ЗПС) в СЗИ Secret Net и верифицировать блокировку несанкционированного запуска прикладного программного обеспечения.
+\end{itemize}
+
+% =========================================================================
+% ОСНОВНОЙ РАЗДЕЛ
+% =========================================================================
+\newpage
+\section{Ход выполнения работы}
+
+\subsection{Настройка СЗИ от НСД Dallas Lock 8.0}
+В рамках первой части работы выполнено исследование функциональных модулей системы защиты от несанкционированного доступа «Dallas Lock 8.0-K», развернутой на выделенном стенде.
+
+\subsubsection{Настройка учетных записей и мандатных уровней доступа}
+Для моделирования многоуровневой системы безопасности в консоли Dallas Lock созданы два пользователя с различными правами доступа. Пользователю \code{pakhomov} назначен наивысший уровень мандатного допуска (7), предоставляющий полный доступ ко всем защищаемым ресурсам системы (рисунок~\ref{fig:img1}). Пользователю \code{sivkov} назначен минимальный уровень допуска~--- 0 («Открытые данные») (рисунок~\ref{fig:img2}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img1.png}
+  \caption{Параметры учетной записи пользователя pakhomov (уровень доступа 7)}
+  \label{fig:img1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img2.png}
+  \caption{Параметры учетной записи пользователя sivkov (уровень доступа 0)}
+  \label{fig:img2}
+\end{figure}
+
+Сформированный перечень учетных записей представлен в таблице пользователей консоли Dallas Lock (рисунок~\ref{fig:img3}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth,keepaspectratio]{img3.png}
+  \caption{Текущий список зарегистрированных пользователей системы}
+  \label{fig:img3}
+\end{figure}
+
+\subsubsection{Аудит системных событий и настройка фильтров журналов}
+Подсистема регистрации и учета Dallas Lock обеспечивает фиксацию событий по шести категориям. Для оперативного анализа инцидентов безопасности реализован механизм временной фильтрации событий аудита. На рисунках~\ref{fig:img4},~\ref{fig:img5} и~\ref{fig:img6} продемонстрирована настройка фильтров на просмотр событий за текущую неделю, месяц и год соответственно.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{img4.png}
+  \caption{Настройка временного фильтра журнала аудита на текущую неделю}
+  \label{fig:img4}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{img5.png}
+  \caption{Настройка временного фильтра журнала аудита на текущий месяц}
+  \label{fig:img5}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{img6.png}
+  \caption{Настройка временного фильтра журнала аудита на текущий год}
+  \label{fig:img6}
+\end{figure}
+
+\subsubsection{Делегирование полномочий пользователей}
+Для передачи административных полномочий пользователю \code{sivkov} без непосредственной выдачи пароля учетной записи администратора было выполнено его включение в группу «Администраторы». Членство пользователей \code{sivkov} и \code{pakhomov} в соответствующих группах безопасности отображено на рисунках~\ref{fig:img7} и~\ref{fig:img8}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth,keepaspectratio]{img7.png}
+  \caption{Предоставление прав группы «Администраторы» пользователю sivkov}
+  \label{fig:img7}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth,keepaspectratio]{img8.png}
+  \caption{Группы безопасности администратора pakhomov}
+  \label{fig:img8}
+\end{figure}
+
+\subsubsection{Настройка подсистемы контроля целостности}
+Подсистема контроля целостности предназначена для предотвращения несанкционированной модификации программно-аппаратной среды и данных. В разделе параметров безопасности активирован контроль жестких дисков, съемных USB-накопителей и сетевых каталогов общего доступа с расчетом контрольных сумм по алгоритму MD5 (рисунок~\ref{fig:img9}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth,keepaspectratio]{img9.png}
+  \caption{Настройка контроля целостности дисков, USB-устройств и общих ресурсов}
+  \label{fig:img9}
+\end{figure}
+
+Для контроля целостности отдельного файла (\code{Новейший.txt}) вычислен эталонный хэш MD5 и активирован флаг обязательной проверки контрольной суммы при каждом обращении (рисунок~\ref{fig:img10}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img10.png}
+  \caption{Расчет и активация контроля целостности файла Новейший.txt}
+  \label{fig:img10}
+\end{figure}
+
+\subsubsection{Архивирование и очистка журналов}
+Для предотвращения переполнения накопителя и обеспечения регламентного хранения записей аудита выполнена процедура архивирования журнала процессов (рисунок~\ref{fig:img11}). После завершения операции журнал переведен в исходное очищенное состояние.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth,keepaspectratio]{img11.png}
+  \caption{Состояние журнала процессов после процедуры архивации и очистки}
+  \label{fig:img11}
+\end{figure}
+
+\subsubsection{Настройка запрета смены пользователей без перезагрузки}
+В целях исключения утечки остаточной информации через разделяемую оперативную память включена политика «Вход: запрет смены пользователя без перезагрузки» (рисунок~\ref{fig:img12}). При попытке смены текущего сеанса пользователя операционная система принудительно инициирует процедуру перезагрузки с выводом предупреждающего сообщения (рисунок~\ref{fig:img13}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth,keepaspectratio]{img12.png}
+  \caption{Включение политики запрета смены сеанса пользователя}
+  \label{fig:img12}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth,keepaspectratio]{img13.png}
+  \caption{Системное оповещение об автоматической перезагрузке при смене сеанса}
+  \label{fig:img13}
+\end{figure}
+
+\subsubsection{Криптографическое преобразование файлов и папок}
+Для защиты конфиденциальных документов при хранении на внешних накопителях или передаче по открытым каналам связи создан каталог \code{Секреты} (рисунок~\ref{fig:img14}). С помощью встроенного криптопровайдера выполнено кодирование папки в защищенный файл-контейнер (\code{Секреты.dlcf}) по отечественному криптографическому стандарту ГОСТ 28147-89 с парольной защитой (рисунок~\ref{fig:img15}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth,keepaspectratio]{img14.png}
+  \caption{Исходное содержимое защищаемого каталога «Секреты»}
+  \label{fig:img14}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img15.png}
+  \caption{Параметры кодирования данных по алгоритму ГОСТ 28147-89}
+  \label{fig:img15}
+\end{figure}
+
+\subsubsection{Блокировка нецелевых расширений файлов}
+Для предотвращения нецелевого использования рабочих станций сотрудниками и снижения рисков заражения вредоносным ПО в разделе блокируемых расширений настроен запрет на запуск и обработку файлов типов \code{.mp3}, \code{.mpeg}, \code{.docx} и \code{.djvu} (рисунок~\ref{fig:img16}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth,keepaspectratio]{img16.png}
+  \caption{Список заблокированных для обработки расширений файлов}
+  \label{fig:img16}
+\end{figure}
+
+\subsubsection{Генерация отчета о правах и конфигурациях}
+Для проведения регламентного аудита системы защиты был задействован встроенный модуль построения отчетов. В окне параметров генератора отчетов (рисунок~\ref{fig:img18}) выбраны параметры сбора сведений о правах на ресурсы, перечне пользователей и действующих политиках. Сформированный сводный текстовый отчет безопасности представлен на рисунке~\ref{fig:img19}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth,keepaspectratio]{img18.png}
+  \caption{Выбор параметров конфигурации формируемого отчета}
+  \label{fig:img18}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth,keepaspectratio]{img19.png}
+  \caption{Текстовый отчет о назначенных правах и политиках безопасности}
+  \label{fig:img19}
+\end{figure}
+
+\subsubsection{Резервное копирование и самодиагностика СЗИ}
+В соответствии с нормативными требованиями о наличии средств восстановления СЗИ от НСД средствами Dallas Lock выполнена выгрузка резервной копии исполняемых и конфигурационных модулей системы в рабочий каталог \code{C:\DLLOCK80\Logs\Резерв}. Файловый состав сформированной резервной копии представлен на рисунке~\ref{fig:img21}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth,keepaspectratio]{img21.png}
+  \caption{Файловый состав сформированной резервной копии Dallas Lock}
+  \label{fig:img21}
+\end{figure}
+
+Работоспособность всех базовых подсистем Dallas Lock верифицирована через процедуру автоматизированного функционального тестирования (рисунок~\ref{fig:img22}). Все тесты завершены со статусом подтверждения.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth,keepaspectratio]{img22.png}
+  \caption{Результаты прохождения тестов встроенной самодиагностики}
+  \label{fig:img22}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\newpage
+\subsection{Настройка СЗИ от НСД Secret Net}
+
+\subsubsection{Изучение параметров системы}
+В рамках второй части работы проведено исследование рабочей станции под управлением ОС Windows 7 и СЗИ Secret Net. С помощью оснасток управления локальными групповыми политиками (рисунок~\ref{fig:img23}) и управления компьютером (рисунки~\ref{fig:img24} и~\ref{fig:img25}) определены исходные характеристики узла: файловая система NTFS, 4 локальных пользователя и 16 групп безопасности.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth,keepaspectratio]{img23.png}
+  \caption{Оснастка редактора локальной групповой политики стенда}
+  \label{fig:img23}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth,keepaspectratio]{img24.png}
+  \caption{Список пользователей локальной системы}
+  \label{fig:img24}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth,keepaspectratio]{img25.png}
+  \caption{Список встроенных и служебных групп безопасности}
+  \label{fig:img25}
+\end{figure}
+
+\subsubsection{Полномочное управление доступом и наследование категорий}
+Для экспериментальной проверки механизмов мандатного доступа на системном разделе создана иерархическая структура каталогов: \code{C:\Folder1\Folder2\} и \code{C:\Folder3\Folder4\}, а также распределены текстовые файлы \code{text1.txt}, \code{text2.txt}, \code{text3.txt} и \code{text4.txt} (рисунки~\ref{fig:img26}--\ref{fig:img29}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img26.png}
+  \caption{Содержимое каталога Folder1 (директория Folder2 и файл text1.txt)}
+  \label{fig:img26}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img27.png}
+  \caption{Содержимое каталога Folder2 (файл text2.txt)}
+  \label{fig:img27}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img28.png}
+  \caption{Содержимое каталога Folder3 (директория Folder4 и файл text3.txt)}
+  \label{fig:img28}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img29.png}
+  \caption{Содержимое каталога Folder4 (файл text4.txt)}
+  \label{fig:img29}
+\end{figure}
+
+На первом этапе каталогу \code{Folder1} присвоена категория «Конфиденциально» с распространением метки только на файлы текущего уровня (рисунок~\ref{fig:img30}). Каталогу \code{Folder3} присвоена категория «Строго конфиденциально» с каскадным распространением на вложенные папки и файлы (рисунок~\ref{fig:img31}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{img30.png}
+  \caption{Назначение категории «Конфиденциально» каталогу Folder1}
+  \label{fig:img30}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{img31.png}
+  \caption{Назначение категории «Строго конфиденциально» каталогу Folder3}
+  \label{fig:img31}
+\end{figure}
+
+Последующая контрольная проверка подтвердила корректность правил наследования меток:
+\begin{itemize}
+  \item Файл \code{text1.txt} унаследовал статус «Конфиденциально» (рисунок~\ref{fig:img32});
+  \item Вложенный каталог \code{Folder2} и файл \code{text2.txt} сохранили категорию «Неконфиденциально» (рисунок~\ref{fig:img33});
+  \item Файл \code{text3.txt} получил категорию «Строго конфиденциально» (рисунок~\ref{fig:img35});
+  \item Подкаталог \code{Folder4} и файл \code{text4.txt} унаследовали категорию «Строго конфиденциально» (рисунок~\ref{fig:img36}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\textwidth,keepaspectratio]{img32.png}
+  \caption{Метка конфиденциальности файла text1.txt}
+  \label{fig:img32}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth,keepaspectratio]{img33.png}
+  \caption{Метки конфиденциальности каталога Folder2 и входящего файла text2.txt}
+  \label{fig:img33}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth,keepaspectratio]{img35.png}
+  \caption{Метка конфиденциальности файла text3.txt}
+  \label{fig:img35}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth,keepaspectratio]{img36.png}
+  \caption{Метки конфиденциальности каталога Folder4 и входящего файла text4.txt}
+  \label{fig:img36}
+\end{figure}
+
+На втором этапе выполнена инверсия категорий доступа:
+\begin{enumerate}
+  \item Для каталога \code{Folder3} установлена категория «Конфиденциально» исключительно для файлов внутри каталога (рисунок~\ref{fig:img38});
+  \item Для каталога \code{Folder1} задана категория «Строго конфиденциально» с распространением на все дочерние папки и файлы (рисунок~\ref{fig:img39});
+  \item Для каталога \code{Folder4} и вложенного файла \code{text4.txt} категория вручную установлена в значение «Неконфиденциально».
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth,keepaspectratio]{img38.png}
+  \caption{Понижение категории каталога Folder3 до «Конфиденциально»}
+  \label{fig:img38}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth,keepaspectratio]{img39.png}
+  \caption{Повышение категории каталога Folder1 до «Строго конфиденциально»}
+  \label{fig:img39}
+\end{figure}
+
+Итоговая верификация подтвердила корректную расстановку уровней конфиденциальности:
+\begin{itemize}
+  \item \code{Folder1} и \code{text1.txt}~--- «Строго конфиденциально» (рисунок~\ref{fig:img40});
+  \item \code{Folder2} и \code{text2.txt}~--- «Строго конфиденциально» (рисунок~\ref{fig:img41});
+  \item \code{Folder3} и \code{text3.txt}~--- «Конфиденциально» (рисунок~\ref{fig:img42});
+  \item \code{Folder4} и \code{text4.txt}~--- «Неконфиденциально» (рисунок~\ref{fig:img43}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img40.png}
+  \caption{Результирующие метки каталога Folder1 и файла text1.txt}
+  \label{fig:img40}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img41.png}
+  \caption{Результирующие метки каталога Folder2 и файла text2.txt}
+  \label{fig:img41}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img42.png}
+  \caption{Результирующие метки каталога Folder3 и файла text3.txt}
+  \label{fig:img42}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img43.png}
+  \caption{Результирующие метки каталога Folder4 и файла text4.txt}
+  \label{fig:img43}
+\end{figure}
+
+\subsubsection{Назначение допуска пользователю user1}
+В оснастке управления пользователями Secret Net для учетной записи \code{user1} установлен уровень допуска к конфиденциальной информации «Конфиденциально» (рисунок~\ref{fig:img44}), что дает ему право на чтение ресурсов категории «Конфиденциально» и «Неконфиденциально», но блокирует доступ к объектам уровня «Строго конфиденциально».
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth,keepaspectratio]{img44.png}
+  \caption{Назначение уровня допуска «Конфиденциально» пользователю user1}
+  \label{fig:img44}
+\end{figure}
+
+\subsubsection{Избирательное разграничение доступа к устройствам}
+В соответствии с программой испытаний была исследована возможность настройки правил избирательного разграничения доступа к дисковым устройствам и портам ввода-вывода. В исследованной локальной конфигурации Secret Net разграничение прав доступа к сменным и системным дискам реализуется централизованно через сервер безопасности, поэтому на автономном клиентском стенде дальнейшая настройка производилась встроенными средствами контроля программной среды.
+
+\subsubsection{Настройка замкнутой программной среды и запрет запуска калькулятора}
+Механизм замкнутой программной среды (ЗПС) предназначен для ограничения перечня программ, разрешенных к исполнению конкретным пользователям. В утилите «Контроль программ и данных» сформирована модель контроля для блокировки стандартного приложения «Калькулятор» (\code{calc.exe}):
+\begin{enumerate}
+  \item Создано новое задание ЗПС «Калькулятор» (рисунок~\ref{fig:img45});
+  \item Создана задача «запрет на калькулятор» (рисунок~\ref{fig:img46});
+  \item В задачу включена группа ресурсов «Все кроме калькулятора» (рисунок~\ref{fig:img47});
+  \item В группу добавлены все исполняемые файлы каталога \code{C:\Windows\System32}, за исключением файла \code{calc.exe} (рисунок~\ref{fig:img48});
+  \item В модель данных добавлен субъект управления~--- пользователь \code{user1} (рисунок~\ref{fig:img49});
+  \item Субъекту \code{user1} назначено созданное задание ЗПС (рисунок~\ref{fig:img50}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img45.png}
+  \caption{Создание задания ЗПС для блокировки программы}
+  \label{fig:img45}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img46.png}
+  \caption{Формирование задачи ЗПС в структуре модели данных}
+  \label{fig:img46}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img47.png}
+  \caption{Связывание задачи с группой разрешенных ресурсов}
+  \label{fig:img47}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img48.png}
+  \caption{Исключение файла calc.exe из перечня доверенных исполняемых файлов}
+  \label{fig:img48}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img49.png}
+  \caption{Добавление пользователя user1 в перечень субъектов управления ЗПС}
+  \label{fig:img49}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth,keepaspectratio]{img50.png}
+  \caption{Назначение задания ЗПС пользователю user1}
+  \label{fig:img50}
+\end{figure}
+
+Для вступления настроек в силу выполнена процедура подготовки ресурсов ЗПС (рисунок~\ref{fig:img51}), а в свойствах рабочего компьютера активирован жесткий режим ЗПС (рисунок~\ref{fig:img52}). Итоговая иерархическая структура связей субъекта и задания представлена на рисунке~\ref{fig:img53}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,keepaspectratio]{img51.png}
+  \caption{Успешное завершение подготовки ресурсов ЗПС}
+  \label{fig:img51}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img52.png}
+  \caption{Активация режима ЗПС в жестком режиме для рабочей станции}
+  \label{fig:img52}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth,keepaspectratio]{img53.png}
+  \caption{Сформированная модель данных ЗПС для пользователя user1}
+  \label{fig:img53}
+\end{figure}
+
+Для верификации работы политики выполнена перезагрузка рабочей станции и осуществлен вход под учетной записью \code{user1}. При попытке запуска приложения «Калькулятор» механизм ЗПС заблокировал исполнение процесса с выводом системной ошибки отказа в доступе (рисунок~\ref{fig:img54}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,keepaspectratio]{img54.png}
+  \caption{Блокировка запуска калькулятора пользователю user1 механизмом ЗПС}
+  \label{fig:img54}
+\end{figure}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе выполнения лабораторной работы исследованы архитектура и практические методы администрирования сертифицированных систем защиты информации от несанкционированного доступа «Dallas Lock 8.0-K» и «Secret Net».
+
+В процессе работы получены следующие результаты:
+\begin{itemize}
+  \item Освоена подсистема управления учетными записями СЗИ Dallas Lock: созданы пользователи с контрастными уровнями мандатного допуска (0 и 7), реализовано делегирование полномочий через группу «Администраторы»;
+  \item Исследованы механизмы аудита Dallas Lock: сконфигурированы фильтры журналов по временным интервалам (неделя, месяц, год), отработана процедура архивации и очистки журналов;
+  \item Реализована защита операционной памяти путем активации запрета смены пользователей без перезагрузки системы;
+  \item Настроен контроль целостности логических дисков, сменных накопителей и отдельных файлов по алгоритму MD5 с проверкой при обращении;
+  \item Освоена процедура прозрачного шифрования файлов и каталогов с созданием защищенных контейнеров по алгоритму ГОСТ 28147-89;
+  \item Настроен запрет обработки файлов потенциально опасных расширений (\code{.mp3}, \code{.mpeg}, \code{.docx}, \code{.djvu});
+  \item Сформирован и проанализирован сводный отчет о действующих политиках безопасности, создана резервная копия СЗИ и выполнена проверка целостности системы через модуль самодиагностики;
+  \item На базе СЗИ Secret Net исследованы механизмы полномочного управления доступом на файловой системе NTFS, проверены каскадные правила наследования меток конфиденциальности при изменении категорий каталогов;
+  \item Настроена и успешно протестирована замкнутая программная среда в жестком режиме, исключающая запуск неавторизованного исполняемого файла (\code{calc.exe}) для пользователя \code{user1}.
+\end{itemize}
+
+% =========================================================================
+% СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Список использованных источников}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em, itemsep=4pt]
+    \item Средство защиты информации Secret Net Studio – C. Руководство
+            администратора. Настройка и эксплуатация. [Электронный ресурс] // 2023. –
+            URL: \url{https://www.securitycode.ru/upload/iblock/dbd/lmfy2wowk3h6vl2hpvmp5gb8b140rg2m/Admin\%20Guide\%20-\%20Setting.pdf}
+            (дата обращения: 01.11.2026).
+    \item Средство
+            защиты информации Secret Net Studio. Руководство
+            администратора. Приципы построения. [Электронный ресурс] // 2020. –
+            URL: \url{https://www.securitycode.ru/upload/iblock/059/xqsn6bfd5tnoi2f3bw8od2xd8m2m3orl/Admin\%20Guide\%20-\%20Introduction.pdf}
+            (дата
+            обращения:
+            01.11.2026).
+    \item Система защиты Dallas Lock 8.0. Руководство по эксплуатации.
+            [Электронный
+            ресурс]
+            //
+            2022.
+            –
+            URL: \url{https://dallaslock.ru/include/sert/\%D0\%A0\%D1\%83\%D0\%BA\%D0\%BE\%
+            D0\%B2\%D0\%BE\%D0\%B4\%D1\%81\%D1\%82\%D0\%B2\%D0\%BE-
+            \%D0\%BF\%D0\%BE-
+            \%D1\%8D\%D0\%BA\%D1\%81\%D0\%BF\%D0\%BB\%D1\%83\%D0\%B0\%D1\%82\%
+            D0\%B0\%D1\%86\%D0\%B8\%D0\%B8\_DL-8.0-C\_2022.pdf}
+            (дата
+            обращения:
+            01.11.2026).
+\end{enumerate}
+
+\end{document}

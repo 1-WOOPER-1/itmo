@@ -1,0 +1,536 @@
+% !TeX program = xelatex
+\documentclass[a4paper]{article}
+\usepackage[fontsize=14pt]{scrextend}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ 7.32-2017 ---
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+
+% Предотвращение растягивания страницы по вертикали
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+% --- Интервалы и абзацный отступ по ГОСТ ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Нумерация страниц: по центру снизу, без точки ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Таблицы, списки, графика ---
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{./}{figures/}}
+
+% --- Перенос URL и ссылки ---
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,pdfencoding=auto]{hyperref}
+
+% Макрос \code с автоматическим переносом путей и хэшей
+\DeclareUrlCommand\code{\def\UrlFont{\ttfamily\small}}
+
+% --- Оформление заголовков по ГОСТ 7.32-2017 ---
+\usepackage{titlesec}
+
+\titleformat{\section}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesection}
+  {1em}
+  {}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsection}
+  {1em}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsubsection}
+  {1em}
+  {}
+
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Подписи к рисункам и таблицам по ГОСТ
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={normalsize},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={normalsize},
+  justification=raggedright,
+  singlelinecheck=false,
+  margin=0pt
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Настройка содержания по ГОСТ (по центру, прописными)
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforesecskip}{4pt}
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{singlespace}
+    \centering
+
+    {\fontsize{10pt}{12pt}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\fontsize{8.5pt}{10.5pt}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+    {\fontsize{11pt}{13pt}\selectfont\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.4cm]
+
+    {\fontsize{11pt}{13pt}\selectfont\bfseries Факультет безопасности информационных технологий}\\[0.3cm]
+
+    {\fontsize{10.5pt}{13pt}\selectfont
+    \textbf{Дисциплина:}\\
+    «Программно-аппаратные средства защиты информации»}
+
+    \vfill
+
+    {\fontsize{12pt}{15pt}\selectfont\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ № 3}\\[0.2cm]
+    {\fontsize{12pt}{15pt}\selectfont\bfseries «Исследование и настройка механизмов защиты Kaspersky Small Office Security»}
+
+    \vfill
+
+    \begin{flushright}
+      \begin{minipage}{0.65\textwidth}
+        \raggedleft
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Выполнил студент(ы):}\\[0.15cm]
+
+        % 1. Пахомов В. Ю.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Пахомов Владимир Юрьевич~/              & \includegraphics[height=0.8cm]{sign1.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 2. Сивков И. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Сивков Иван Александрович~/             & \includegraphics[height=0.8cm]{sign2.jpg} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 3. Коротаев Я. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Коротаев Ярослав Алексеевич~/           & \includegraphics[height=0.9cm]{sign3.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Блок преподавателя
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Проверил:}\\[0.15cm]
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Чешев Никита Игоревич~/                 & \underline{\hspace{2.6cm}}    \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Отметка и дата
+        {\scriptsize\itshape Отметка о выполнении (один из вариантов:}\\[-0.05cm]
+        {\scriptsize\itshape отлично, хорошо, удовлетворительно, зачтено):}\\[0.1cm]
+        \underline{\hspace{5.2cm}}\\[0.25cm]
+        \underline{\hspace{2.5cm}}\\[-0.05cm]
+        {\scriptsize\itshape Дата\hspace{0.8cm}}
+      \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    {\fontsize{11pt}{13pt}\selectfont
+      Санкт-Петербург\\
+      2026}
+  \end{singlespace}
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\setcounter{page}{2}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+\textbf{Цель работы}~--- изучить основные механизмы антивирусной защиты, контроля приложений, сетевой безопасности, защиты пользовательских данных, резервного копирования и веб-защиты средствами программного комплекса Kaspersky Small Office Security.
+
+Для достижения поставленной цели в ходе выполнения работы решаются следующие задачи:
+\begin{itemize}
+  \item Исследовать работу антивирусной защиты при обнаружении потенциально опасных объектов на примере тестового файла EICAR и проанализировать журналы событий;
+  \item Изучить механизм контроля программ компонента \code{Intrusion Prevention} и проверить возможность ограничения запуска приложений;
+  \item Настроить пакетное правило фильтрации сетевого трафика в межсетевом экране и проанализировать его работу с помощью PowerShell и отчётов;
+  \item Исследовать механизм защиты конфиденциальной информации с использованием зашифрованного хранилища \code{Secret Vault};
+  \item Выполнить резервное копирование и восстановление файлов с верификацией целостности данных по алгоритму SHA-256;
+  \item Изучить параметры веб-защиты и проверить их работу с использованием тестовых инструментов AMTSO.
+\end{itemize}
+
+% =========================================================================
+% РАЗДЕЛ 1
+% =========================================================================
+\newpage
+\section{Исследование антивирусной защиты}
+
+В рамках первого этапа была исследована реакция защитных механизмов Kaspersky Small Office Security при попытке загрузки потенциально опасного объекта. В качестве безопасного тестового образца использовался стандартный тестовый файл EICAR, загружаемый с официального сайта \url{https://www.eicar.org}.
+
+Предварительно в настройках антивирусной защиты была проверена активность компонента файловой защиты. При попытке скачать тестовый файл EICAR через браузер Microsoft Edge (\code{msedge.exe}) антивирусная система перехватила загрузку на этапе передачи веб-трафика и заблокировала сохранение файла.
+
+В разделе «Отчёты» (\code{Reports}) были проанализированы зарегистрированные события (рисунок~\ref{fig:img1}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth,keepaspectratio]{img1.png}
+  \caption{Событие обнаружения и блокировки тестового файла EICAR-Test-File в журнале Kaspersky Small Office Security}
+  \label{fig:img1}
+\end{figure}
+
+По данным журнала зафиксированы следующие сведения о событии:
+\begin{itemize}
+  \item \textbf{Название обнаруженной угрозы:} \code{EICAR-Test-File} (тип угрозы~--- \code{Virus}, точность определения~--- \code{Exactly});
+  \item \textbf{Дата и время обнаружения:} 17.11.2026, 14:59:57;
+  \item \textbf{Компонент защиты, обнаруживший угрозу:} \code{Safe Browsing} (перехват выполнен непосредственно при загрузке в браузере до записи файла на диск);
+  \item \textbf{Выполненное действие:} \code{Detected} (обнаружен вредоносный объект) и \code{Blocked} (\code{Download denied}~--- загрузка запрещена);
+  \item \textbf{Инициатор и расположение:} процесс \code{msedge.exe} (путь \code{C:\Program Files (x86)\Microsoft\Edge\Application}) от имени пользователя \code{WIN10\vboxuser}, URL источника \code{https://secure.eicar.org/...}.
+\end{itemize}
+
+% =========================================================================
+% РАЗДЕЛ 2
+% =========================================================================
+\newpage
+\section{Контроль программ}
+
+Для исследования механизма контроля приложений был открыт раздел \code{Settings -> Security settings -> Advanced protection -> Intrusion Prevention} (компонент включён). При переходе в окно управления программами были изучены четыре группы доверия приложений:
+\begin{itemize}
+  \item \code{Trusted}~--- доверенные приложения с минимальными ограничениями;
+  \item \code{Low Restricted}~--- приложения со слабыми ограничениями;
+  \item \code{High Restricted}~--- приложения с сильными ограничениями;
+  \item \code{Untrusted}~--- недоверенные приложения, для которых доступ к системным ресурсам и запуск максимально ограничены.
+\end{itemize}
+
+В дереве приложений была раскрыта ветка \code{Trusted -> MICROSOFT} и с помощью поиска найдено приложение \code{Notepad} (\code{notepad.exe}). Изначально приложение относилось к группе доверенных (\code{Trusted}), а его запуск был разрешён.
+
+С помощью контекстного меню для \code{Notepad} был выбран пункт \code{Block startup}, после чего изменения сохранены кнопкой \code{Save}. В результате статус в столбце \code{Start} сменился на \code{Blocked}. После закрытия запущенных экземпляров программы и попытки открыть Блокнот через диалог \code{Win + R} операционная система заблокировала выполнение с выводом сообщения об отсутствии прав доступа к \code{C:\Windows\system32\notepad.exe} (рисунок~\ref{fig:img2}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth,keepaspectratio]{img2.png}
+  \caption{Блокировка запуска приложения Notepad в Manage applications и системная ошибка доступа при попытке запуска}
+  \label{fig:img2}
+\end{figure}
+
+% =========================================================================
+% РАЗДЕЛ 3
+% =========================================================================
+\newpage
+\section{Сетевой экран}
+
+В разделе \code{Settings -> Security settings -> Firewall} была проверена активность межсетевого экрана и изучены действующие пакетные правила (\code{Packet rules}). Перед настройкой правила была проверена доступность сайта \code{example.com} в Microsoft Edge, а в Windows PowerShell выполнена команда \code{nslookup example.com}, определившая IPv4-адрес ресурса \code{104.20.23.154} (рисунок~\ref{fig:img3}).
+
+Первоначальная проверка TCP-соединения к порту 80 командой \code{Test-NetConnection 104.20.23.154 -Port 80} завершилась успешно (\code{TcpTestSucceeded : True}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img3.png}
+  \caption{Результаты определения IP-адреса и проверки TCP-соединения с example.com до, во время действия и после отключения правила}
+  \label{fig:img3}
+\end{figure}
+
+Далее в начало таблицы \code{Packet rules} (\code{Add -> To the beginning of the table}) было добавлено новое правило фильтрации с высоким приоритетом (рисунок~\ref{fig:img4}). Заданные параметры правила приведены в таблице~\ref{tab:fw_rule}.
+
+\begin{table}[H]
+  \centering
+  \caption{Параметры созданного пакетного правила межсетевого экрана}
+  \label{tab:fw_rule}
+  \begin{tabularx}{\textwidth}{P{5.5cm} Y}
+    \toprule
+    \textbf{Параметр} & \textbf{Значение} \\
+    \midrule
+    Status & Active \\
+    Name & Block Example Website \\
+    Action & Block \\
+    Direction & Outbound \\
+    Protocol & TCP \\
+    Remote ports & 80 \\
+    Local ports & Не указаны \\
+    Address type & Addresses from the list \\
+    Remote addresses & \code{104.20.23.154/32} \\
+    Local addresses & Не указаны \\
+    Log events & Enabled \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{img4.png}
+  \caption{Параметры пакетного правила Block Example Website в окне настройки Firewall}
+  \label{fig:img4}
+\end{figure}
+
+После сохранения правила повторное выполнение \code{Test-NetConnection 104.20.23.154 -Port 80} показало сбой установки TCP-соединения (\code{WARNING: TCP connect to (104.20.23.154 : 80) failed}, \code{TcpTestSucceeded : False}). При этом ICMP-запрос остался доступным (\code{PingSucceeded : True}), что подтверждает точечную фильтрацию именно по протоколу TCP и порту 80 (рисунок~\ref{fig:img3}).
+
+В разделе отчётов \code{Security -> Reports -> Firewall} зафиксирована запись о блокировке сетевой активности (рисунок~\ref{fig:img5}):
+\begin{itemize}
+  \item \textbf{Время события:} 17.11.2026, 15:32:16;
+  \item \textbf{Событие и действие:} \code{Network activity blocked} (\code{Status: Blocked});
+  \item \textbf{Протокол и направление:} \code{TCP}, \code{Outbound};
+  \item \textbf{Удалённый узел и порт:} \code{104.20.23.154}, порт \code{80} (локальный адрес \code{10.0.2.15}, порт \code{51655}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img5.png}
+  \caption{Запись о заблокированном исходящем TCP-соединении в журнале компонента Firewall}
+  \label{fig:img5}
+\end{figure}
+
+В завершение эксперимента созданное правило \code{Block Example Website} было отключено, после чего повторная проверка \code{Test-NetConnection} подтвердила восстановление соединения (\code{TcpTestSucceeded : True}).
+
+% =========================================================================
+% РАЗДЕЛ 4
+% =========================================================================
+\newpage
+\section{Защита пользовательских данных}
+
+Для исследования механизмов защиты конфиденциальных данных в разделе \code{Privacy -> Data Protection} был изучен инструмент \code{Secret Vault}, предназначенный для создания зашифрованных контейнеров, подключаемых к системе в виде виртуальных съёмных дисков.
+
+На рабочем столе была создана папка \code{SecretVault_Test} с двумя текстовыми документами: \code{document1.txt} (произвольная конфиденциальная информация) и \code{document2.txt} (тестовые финансовые данные). После проверки доступности файлов с помощью мастера \code{Create vault} папка была помещена в новое защищённое хранилище \code{Secret Vault 1}, защищённое паролем.
+
+При вводе пароля и открытии хранилища (\code{Open in Windows Explorer}) оно монтируется в систему как виртуальный диск \code{Secret Vault 1 (Z:)}, что позволяет работать с защищёнными файлами в Проводнике Windows и Блокноте без изменения их содержимого (рисунок~\ref{fig:img7}).
+
+После нажатия кнопки \code{Lock} виртуальный диск отключается. Попытка получить доступ к хранилищу без знания корректного пароля (ввод неверного пароля в окне аутентификации \code{Secret Vault 1}) отклоняется системой защиты (рисунок~\ref{fig:img6}), а файлы становятся недоступны в Проводнике Windows.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth,keepaspectratio]{img6.png}
+  \caption{Окно аутентификации при попытке доступа к заблокированному хранилищу Secret Vault 1}
+  \label{fig:img6}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth,keepaspectratio]{img7.png}
+  \caption{Содержимое разблокированного хранилища Secret Vault 1 (Z:) и проверка открытых документов}
+  \label{fig:img7}
+\end{figure}
+
+Последующая разблокировка командой \code{Unlock} с вводом правильного пароля подтвердила полную сохранность исходных данных в \code{document1.txt} и \code{document2.txt}, после чего хранилище было повторно заблокировано.
+
+% =========================================================================
+% РАЗДЕЛ 5
+% =========================================================================
+\newpage
+\section{Восстановление данных и проверка их целостности}
+
+Для отработки механизмов резервного копирования и проверки целостности в PowerShell (от имени администратора) был создан каталог \code{C:\ImportantDocuments} и три тестовых файла: \code{file1.txt}, \code{file2.txt} и \code{file3.txt}. Для всех файлов были вычислены эталонные контрольные суммы по алгоритму SHA-256 и экспортированы в \code{C:\OriginalHashes.csv} (рисунок~\ref{fig:img8}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img8.png}
+  \caption{Создание тестовых файлов и вычисление эталонных контрольных сумм SHA-256}
+  \label{fig:img8}
+\end{figure}
+
+Далее в разделе \code{Performance -> Take care of your data -> Backup and Restore} с помощью мастера \code{Make backup} была создана резервная копия папки \code{C:\ImportantDocuments} с именем \code{ImportantDocuments_Backup} на локальном диске \code{C:} в ручном режиме запуска (\code{Run backup manually}).
+
+После успешного создания резервной копии были смоделированы потеря и модификация данных: файл \code{file1.txt} был удалён, содержимое \code{file2.txt} изменено на \code{"Modified financial report"}, а \code{file3.txt} оставлен без изменений. Повторный расчёт SHA-256 (рисунок~\ref{fig:img9}) подтвердил отсутствие \code{file1.txt}, изменение хэша \code{file2.txt} и неизменность хэша \code{file3.txt}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img9.png}
+  \caption{Состояние каталога и пересчёт хэшей SHA-256 после удаления file1.txt и изменения file2.txt}
+  \label{fig:img9}
+\end{figure}
+
+Затем в модуле \code{Backup and Restore} была выбрана функция восстановления (\code{Restore}) из копии от 17.11.2026 16:13:50 с восстановлением в исходный каталог \code{C:\ImportantDocuments} и подтверждением замены изменённых файлов (рисунок~\ref{fig:img10}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img10.png}
+  \caption{Выбор файлов для восстановления из резервной копии в модуле Backup and Restore}
+  \label{fig:img10}
+\end{figure}
+
+После завершения восстановления в PowerShell выполнена повторная проверка состава каталога и контрольных сумм SHA-256 (рисунок~\ref{fig:img11}). Сравнение значений хэшей на всех этапах представлено в таблице~\ref{tab:hashes}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img11.png}
+  \caption{Проверка восстановленных файлов и совпадения их контрольных сумм SHA-256 с эталонными значениями}
+  \label{fig:img11}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Сравнение контрольных сумм SHA-256 тестовых файлов на этапах эксперимента}
+  \label{tab:hashes}
+
+  \DeclareUrlCommand\code{\def\UrlFont{\ttfamily\scriptsize}}
+  \scriptsize
+
+  \begin{tabularx}{\textwidth}{P{2.2cm} P{2.6cm} Y}
+    \toprule
+    \textbf{Файл} & \textbf{Этап} & \textbf{Значение SHA-256} \\
+    \midrule
+    \code{file1.txt} & Исходный & \code{558C878066361ADECB2CDAD0BACB1FE9FC19D0049945FF9CEF0E88C577A31784} \\
+    \code{file1.txt} & После удаления & Файл удалён \\
+    \code{file1.txt} & Восстановлен & \code{558C878066361ADECB2CDAD0BACB1FE9FC19D0049945FF9CEF0E88C577A31784} \\
+    \midrule
+    \code{file2.txt} & Исходный & \code{02055FCFFC0D9F715E482F7937F9A3454B7BCCC39EFEAEE67C8E3D28126C84FA} \\
+    \code{file2.txt} & После изменения & \code{1E29A7C31E8F2CAAFC12FAF334DB175C932BFCE20AC90B7D1B3719155439FC59} \\
+    \code{file2.txt} & Восстановлен & \code{02055FCFFC0D9F715E482F7937F9A3454B7BCCC39EFEAEE67C8E3D28126C84FA} \\
+    \midrule
+    \code{file3.txt} & Все этапы & \code{C8247A30838715235F0719E32D5B92F5F302BD1FECB5EA3143AE7D5DE5D70395} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Полное совпадение контрольных сумм SHA-256 после восстановления с эталонными значениями из \code{OriginalHashes.csv} доказывает сохранность и целостность восстановленной информации.
+
+% =========================================================================
+% РАЗДЕЛ 6
+% =========================================================================
+\newpage
+\section{Веб-защита}
+
+\subsection{Изучение настроек веб-защиты}
+
+В разделе \code{Settings -> Security settings -> Safe Browsing} была проверена активность компонента веб-защиты и изучены доступные уровни безопасности (\code{Security level}): \code{Extreme} (повышенный), \code{Optimal} (рекомендуемый) и \code{Low} (минимальный). В качестве рабочего уровня оставлен \code{Optimal}. Также изучены параметры раздела \code{Action on threat detection}, определяющие поведение системы при обнаружении опасного веб-ресурса (блокировка перехода, информирование пользователя или выбор действия вручную).
+
+\subsection{Изучение механизмов обнаружения угроз}
+
+В расширенных настройках (\code{Advanced settings -> Scan methods}) проверена активность следующих механизмов проверки:
+\begin{itemize}
+  \item \code{Check the web address against the database of malicious web addresses}~--- проверка URL по базам вредоносных сайтов;
+  \item \code{Check the web address against the database of web addresses containing adware}~--- выявление ресурсов, распространяющих рекламное ПО;
+  \item \code{Use heuristic analysis}~--- эвристический анализ потенциально опасного содержимого веб-страниц с режимами \code{Deep scan}, \code{Medium scan} (установлен по умолчанию) и \code{Light scan}.
+\end{itemize}
+
+В подразделе \code{Anti-Phishing} подтверждено включение проверки по базе фишинговых сайтов и эвристического анализа, а также изучены функции \code{Website fraud check}, \code{URL Advisor} (маркировка ссылок в поисковой выдаче) и \code{Trusted URLs} (список доверенных адресов).
+
+\subsection{Проверка защиты от фишинговых ресурсов}
+
+Для тестирования защиты от фишинга в Microsoft Edge был открыт официальный стенд AMTSO (\url{https://www.amtso.org}) и запущен тест \code{Phishing Page Test} (\url{https://www.amtso.org/check-desktop-phishing-page/}). Компонент \code{Safe Browsing} немедленно заблокировал переход на тестовую страницу, отобразив экран предупреждения об угрозе утечки данных (рисунок~\ref{fig:img12}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img12.png}
+  \caption{Блокировка тестовой фишинговой страницы AMTSO компонентом Safe Browsing в браузере Microsoft Edge}
+  \label{fig:img12}
+\end{figure}
+
+Согласно деталям уведомления, блокировка выполнена по базам данных (\code{Detection method: databases}) в 17:19:50 по причине угрозы потери данных (\code{threat of data loss}). В журнале \code{Reports -> Safe Browsing} зафиксированы события \code{Visit to a website was prevented} (рисунок~\ref{fig:img13}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img13.png}
+  \caption{Запись о предотвращении перехода на фишинговую страницу AMTSO в журнале Safe Browsing}
+  \label{fig:img13}
+\end{figure}
+
+\subsection{Проверка защиты от загрузки потенциально опасных объектов}
+
+На странице тестирования AMTSO был запущен тест скрытой загрузки вредоносных объектов (\code{Drive-by Download Test}), инициирующий загрузку тестового файла \code{eicar.com}. Антивирус перехватил и заблокировал попытку скачивания до сохранения файла на диск.
+
+В журнале \code{Reports -> Safe Browsing} (рисунок~\ref{fig:img14}) зафиксированы события \code{Malicious object detected} и \code{Download denied} (17.11.2026, 17:19:49): угроза \code{EICAR-Test-File}, уровень опасности \code{High}, объект \code{eicar.com}, компонент блокировки~--- \code{Safe Browsing}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,keepaspectratio]{img14.png}
+  \caption{Событие блокировки скрытой загрузки тестового объекта eicar.com в журнале Safe Browsing}
+  \label{fig:img14}
+\end{figure}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе выполнения лабораторной работы были практически изучены и протестированы основные подсистемы безопасности программного комплекса Kaspersky Small Office Security.
+
+По результатам экспериментов получены следующие итоги:
+\begin{itemize}
+  \item Подтверждена корректная работа антивирусной и веб-защиты: при попытке скачивания тестового файла EICAR с \code{eicar.org} компонент \code{Safe Browsing} оперативно обнаружил угрозу \code{EICAR-Test-File} и заблокировал загрузку с фиксацией события в журнале;
+  \item Освоен механизм контроля приложений (\code{Intrusion Prevention}): изучены группы доверия программ и экспериментально подтверждена блокировка запуска приложения \code{Notepad} для пользователя;
+  \item Настроено пакетное правило межсетевого экрана \code{Block Example Website} для блокировки исходящего TCP-трафика на порт 80 целевого узла \code{104.20.23.154}; работоспособность правила подтверждена утилитой PowerShell \code{Test-NetConnection} и записями в журнале \code{Firewall};
+  \item Исследован механизм шифрования пользовательских данных \code{Secret Vault}: создано парольно-защищённое хранилище для документов, проверены его монтирование, блокировка доступа без пароля и целостность файлов после разблокировки;
+  \item Проведено резервное копирование и последующее восстановление файлов в модуле \code{Backup and Restore} после их удаления и модификации; сравнение контрольных сумм SHA-256 подтвердило полную целостность восстановленных данных;
+  \item Изучены настройки веб-защиты и антифишинга; с помощью тестов AMTSO (\code{Phishing Page Test} и \code{Drive-by Download Test}) подтверждена надёжная блокировка фишинговых страниц и скрытых вредоносных загрузок.
+\end{itemize}
+
+% =========================================================================
+% СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Список использованных источников}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em, itemsep=4pt]
+  \item Kaspersky Small Office Security. Справочная система и база знаний [Электронный ресурс] // Официальный портал поддержки «Лаборатории Касперского». – URL: \url{https://support.kaspersky.com/} (дата обращения: 17.11.2026).
+  \item EICAR Standard Anti-Virus Test File [Электронный ресурс] // European Institute for Computer Antivirus Research. – URL: \url{https://www.eicar.org/} (дата обращения: 17.11.2026).
+  \item AMTSO Security Features Check Tools [Электронный ресурс] // Anti-Malware Testing Standards Organization. – URL: \url{https://www.amtso.org/security-features-check/} (дата обращения: 17.11.2026).
+\end{enumerate}
+
+\end{document}

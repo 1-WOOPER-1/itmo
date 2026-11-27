@@ -1,0 +1,527 @@
+% !TeX program = xelatex
+\documentclass[a4paper]{article}
+\usepackage[fontsize=14pt]{scrextend}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ 7.32-2017 ---
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+
+% Предотвращение растягивания страницы и вылезания длинных слов за поля
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\emergencystretch=1.5em
+
+% --- Интервалы и абзацный отступ по ГОСТ ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Нумерация страниц: по центру снизу, без точки ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Таблицы, списки, графика ---
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{./}{figures/}}
+
+% --- Перенос URL и ссылки ---
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,pdfencoding=auto]{hyperref}
+
+% Макрос \code с автоматическим переносом путей и хэшей (для основного текста)
+\DeclareUrlCommand\code{\def\UrlFont{\ttfamily\small}}
+
+% Макрос для рисунков с автоматической заглушкой, если файл ещё не добавлен
+\newcommand{\screenshot}[4][0.92\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#2}{%
+      \includegraphics[width=#1,keepaspectratio]{figures/#2}%
+    }{%
+      \IfFileExists{#2}{%
+        \includegraphics[width=#1,keepaspectratio]{#2}%
+      }{%
+        \fbox{\parbox{0.86\textwidth}{\centering\vspace{1.0cm}
+          \textbf{[Место для скриншота: \texttt{#2}]}\\[4pt]
+          {\small #4}
+        \vspace{1.0cm}}}%
+      }%
+    }%
+    \caption{#4}
+    \label{#3}
+  \end{figure}
+}
+
+% --- Оформление заголовков по ГОСТ 7.32-2017 ---
+\usepackage{titlesec}
+
+\titleformat{\section}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesection}
+  {1em}
+  {}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsection}
+  {1em}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries}
+  {\hspace{1.25cm}\thesubsubsection}
+  {1em}
+  {}
+
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Подписи к рисункам и таблицам по ГОСТ
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={normalsize},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={normalsize},
+  justification=raggedright,
+  singlelinecheck=false,
+  margin=0pt
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Настройка содержания по ГОСТ (по центру, прописными)
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\setlength{\cftbeforesecskip}{4pt}
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{singlespace}
+    \centering
+
+    {\fontsize{10pt}{12pt}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\fontsize{8.5pt}{10.5pt}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+    {\fontsize{11pt}{13pt}\selectfont\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.4cm]
+
+    {\fontsize{11pt}{13pt}\selectfont\bfseries Факультет безопасности информационных технологий}\\[0.3cm]
+
+    {\fontsize{10.5pt}{13pt}\selectfont
+    \textbf{Дисциплина:}\\
+    «Программно-аппаратные средства защиты информации»}
+
+    \vfill
+
+    {\fontsize{12pt}{15pt}\selectfont\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ № 4}\\[0.2cm]
+    {\fontsize{12pt}{15pt}\selectfont\bfseries «Регистрация пользователя и модели разграничения доступа»}\\
+    {\fontsize{11pt}{13pt}\selectfont (Вариант 3: ролевая модель доступа)}
+
+    \vfill
+
+    \begin{flushright}
+      \begin{minipage}{0.65\textwidth}
+        \raggedleft
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Выполнил студент(ы):}\\[0.15cm]
+
+        % 1. Пахомов В. Ю.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Пахомов Владимир Юрьевич~/              & \includegraphics[height=0.8cm]{sign1.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 2. Сивков И. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Сивков Иван Александрович~/             & \includegraphics[height=0.8cm]{sign2.jpg} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.15cm]
+
+        % 3. Коротаев Я. А.
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Коротаев Ярослав Алексеевич~/           & \includegraphics[height=0.9cm]{sign3.png} \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Блок преподавателя
+        {\fontsize{10.5pt}{12pt}\selectfont\bfseries Проверил:}\\[0.15cm]
+        \begin{tabular}{@{}r@{\hspace{0.2cm}}c@{}}
+          Чешев Никита Игоревич~/                 & \underline{\hspace{2.6cm}}    \\
+          {\scriptsize\itshape ФИО\hspace{2.8cm}} & {\scriptsize\itshape Подпись}
+        \end{tabular}\\[0.35cm]
+
+        % Отметка и дата
+        {\scriptsize\itshape Отметка о выполнении (один из вариантов:}\\[-0.05cm]
+        {\scriptsize\itshape отлично, хорошо, удовлетворительно, зачтено):}\\[0.1cm]
+        \underline{\hspace{5.2cm}}\\[0.25cm]
+        \underline{\hspace{2.5cm}}\\[-0.05cm]
+        {\scriptsize\itshape Дата\hspace{0.8cm}}
+      \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    {\fontsize{11pt}{13pt}\selectfont
+      Санкт-Петербург\\
+      2026}
+  \end{singlespace}
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\setcounter{page}{2}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+\textbf{Цель работы}~--- разработать минимальное веб-приложение с безопасной регистрацией и входом пользователей, сохранением паролей в PostgreSQL исключительно в виде криптографического хэша и реализацией ролевой модели разграничения доступа (RBAC, вариант~3).
+
+Для выполнения задания работа была разделена на несколько основных этапов:
+\begin{itemize}
+  \item Спроектировать схему базы данных (таблицы пользователей, ролей, прав и связей «многие ко многим») и подготовить миграции Alembic с начальным набором ролей;
+  \item Реализовать серверный HTTP API на FastAPI с валидацией входных данных, хэшированием паролей по алгоритму Argon2id, аутентификацией через JWT и проверкой прав доступа на стороне сервера;
+  \item Настроить структурированное логирование событий без утечки открытых паролей и токенов;
+  \item Разработать клиентский интерфейс на React + TypeScript, показывающий форму регистрации, авторизацию и различия в возможностях ролей \code{user}, \code{moderator} и \code{admin};
+  \item Упаковать базу данных, миграции и backend в Docker-контейнеры с помощью \code{docker-compose.yml};
+  \item Написать интеграционные и API-тесты на \code{pytest} для проверки ограничений БД, сценариев регистрации и работы ролевой модели.
+\end{itemize}
+
+% =========================================================================
+% РАЗДЕЛ 1
+% =========================================================================
+\newpage
+\section{Архитектура проекта и база данных}
+
+\subsection{Технологический стек и структура репозитория}
+
+Для реализации лабораторной работы использован стек, соответствующий требованиям задания:
+\begin{itemize}
+  \item \textbf{Frontend:} React~19, TypeScript, Vite~8, Tailwind CSS~v4, \code{react-router} и иконки \code{lucide-react};
+  \item \textbf{Backend:} Python~3.12, FastAPI~0.165.0, Uvicorn~0.54.0, \texttt{argon2-cffi}~25.1.0, PyJWT~2.15.1;
+  \item \textbf{База данных и ORM:} PostgreSQL (протестировано на версиях~16.2 и~18.6, в контейнере~--- \texttt{postgres:18-bookworm}), SQLAlchemy~2.1.9, Alembic~1.20.1, драйвер \code{psycopg}~3.3.9;
+  \item \textbf{Тестирование:} \code{pytest}~9.2.0 и \code{TestClient} из FastAPI.
+\end{itemize}
+
+Основные каталоги проекта организованы следующим образом:
+\begin{itemize}
+  \item \code{database/}~--- ORM-модели (\code{models.py}), чтение конфигурации (\code{config.py}), скрипты настройки \code{.env} (\code{configure.py}, \code{configure_docker.py}), запрос прав пользователя (\code{queries.py}), утилита проверки состояния БД (\code{inspect_db.py}) и Dockerfile для миграций;
+  \item \code{migrations/}~--- конфигурация Alembic и две ревизии миграций (\code{0001_schema} и \code{0002_rbac_seed});
+  \item \code{backend/}~--- приложение FastAPI (\code{main.py}), схемы валидации Pydantic (\code{schemas.py}) и Dockerfile сервиса;
+  \item \code{frontend/}~--- клиентское SPA-приложение со страницами \code{/register}, \code{/login} и главной панелью \code{/};
+  \item \code{tests/}~--- наборы автотестов для базы данных (\code{tests/database/}) и HTTP API (\code{tests/backend/}).
+\end{itemize}
+
+\subsection{Схема базы данных и ограничения целостности}
+
+Схема описана в \code{database/models.py} и создаётся миграцией \code{0001_schema}. Всего в базе пять прикладных таблиц (плюс служебная \code{alembic_version}):
+\begin{itemize}
+  \item \code{users}~--- учётные записи: автоинкрементный \code{id} (\code{BigInteger Identity}), уникальный \code{login} (\code{VARCHAR(32)}), \code{password_hash} (\code{TEXT}) и серверная метка времени \code{created_at} (\code{TIMESTAMPTZ}, по умолчанию \code{now()});
+  \item \code{roles}~--- справочник ролей (\code{id}, уникальное поле \code{name}, \code{description});
+  \item \code{permissions}~--- справочник разрешений (\code{id}, уникальный код \code{code}, \code{description});
+  \item \code{user_roles}~--- связующая таблица «многие ко многим» между пользователями и ролями с составным первичным ключом \code{(user_id, role_id)};
+  \item \code{role_permissions}~--- связующая таблица между ролями и правами с составным первичным ключом \code{(role_id, permission_id)}.
+\end{itemize}
+
+Целостность данных защищена прямо на уровне PostgreSQL. Для логина задано уникальное ограничение \code{uq_users_login} (автоматически создаёт уникальный индекс, защищая от дубликатов даже при одновременных запросах) и проверочное ограничение \code{ck_users_login_format} с регулярным выражением \code{^[A-Za-z0-9_.-]\{3,32\}\$}. Поле \code{password_hash} не может быть пустым (\code{ck_users_password_hash_not_empty}), а открытый пароль в таблице вообще не предусмотрен.
+
+В связующих таблицах внешние ключи настроены с \code{ON DELETE CASCADE}: если удалить пользователя или роль, лишние записи в \code{user_roles} и \code{role_permissions} очистятся автоматически, не затрагивая остальные сущности.
+
+\subsection{Ролевая модель доступа (RBAC)}
+
+Вторая миграция \code{0002_rbac_seed} заполняет справочники тремя ролями, четырьмя правами и семью связями между ними (тестовые пользователи в миграциях не создаются). Распределение прав приведено в таблице~\ref{tab:rbac_matrix}.
+
+\begin{table}[H]
+  \centering
+  \caption{Начальная матрица ролей и прав доступа}
+  \label{tab:rbac_matrix}
+  \begin{tabularx}{\textwidth}{P{3.6cm} Y P{1.8cm} P{2.6cm} P{1.8cm}}
+    \toprule
+    \textbf{Код права} & \textbf{Назначение} & \textbf{user} & \textbf{moderator} & \textbf{admin} \\
+    \midrule
+    \code{profile.read} & Просмотр собственного профиля & Да & Да & Да \\
+    \code{users.read} & Просмотр списка пользователей & Нет & Да & Да \\
+    \code{users.manage} & Управление учётными записями & Нет & Нет & Да \\
+    \code{roles.manage} & Назначение и отзыв ролей & Нет & Нет & Да \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Пользователь может иметь сразу несколько ролей. Эффективный набор прав вычисляется функцией \code{permission_codes_for_user} в \code{database/queries.py} как объединение без повторов по всем ролям пользователя. Если ролей нет, возвращается пустое множество. Проверка доступа в приложении строится именно на кодах прав, а не на жёсткой привязке к имени роли.
+
+Для работы с базой используется отдельный непривилегированный пользователь \code{pasis_user}~--- он является владельцем базы \code{pasis_db}, но не имеет флагов \code{SUPERUSER}, \code{CREATEDB} и \code{CREATEROLE} (рисунок~\ref{fig:img1}). На рисунках~\ref{fig:img2} и~\ref{fig:img3} показано применение миграций до актуальной ревизии \code{0002_rbac_seed (head)} и результат инспекции таблиц через \code{python -m database.inspect_db}.
+
+\screenshot{img1.png}{fig:img1}{Подключение к базе \texttt{pasis\_db} через \texttt{psql} под пользователем \texttt{pasis\_user} и проверка отсутствия административных привилегий}
+
+\screenshot{img2.png}{fig:img2}{Применение миграций Alembic и проверка текущей ревизии}
+
+\screenshot{img3.png}{fig:img3}{Проверка количества записей в таблицах и прав ролей с помощью \texttt{database.inspect\_db}}
+
+\subsection{Распределение задач в команде}
+
+В таблице~\ref{tab:team_roles} кратко приведён вклад каждого участника команды при работе над проектом.
+
+\begin{table}[H]
+  \centering
+  \caption{Вклад участников команды в реализацию проекта}
+  \label{tab:team_roles}
+  \begin{tabularx}{\textwidth}{P{5.4cm} Y}
+    \toprule
+    \textbf{Участник} & \textbf{Зона ответственности} \\
+    \midrule
+    \textit{Коротаев Ярослав} & База данных, модели SQLAlchemy, миграции Alembic, конфигурация Docker для БД, тесты БД \\
+    \textit{Сивков Иван} & Серверная часть (FastAPI), аутентификация и RBAC, логирование, тесты API \\
+    \textit{Пахомов Владимир} & Клиентская часть (React + TypeScript), интерфейс регистрации, входа и панели ролей \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+% РАЗДЕЛ 2
+% =========================================================================
+\newpage
+\section{Серверная часть, безопасность и логирование}
+
+\subsection{Валидация запросов и обработка ошибок}
+
+Серверная часть реализована в \code{backend/main.py} и \code{backend/schemas.py}. Входящие данные для регистрации описывает модель \code{RegistrationRequest}:
+\begin{itemize}
+  \item \textbf{Логин:} должен соответствовать шаблону \code{^[A-Za-z0-9_.-]\{3,32\}\$} (от 3 до 32 символов: латиница, цифры, точка, подчёркивание, дефис);
+  \item \textbf{Пароль:} передаётся через тип \code{SecretStr} (Pydantic скрывает значение при строковом выводе и в трейсах); проверяется минимальная длина 8 символов, наличие хотя бы одной заглавной буквы, одной строчной, одной цифры и одного печатного спецсимвола.
+\end{itemize}
+
+Для ошибок валидации настроен отдельный обработчик \code{RequestValidationError}. При некорректных данных он возвращает статус \code{422} со списком объектов вида \code{\{"field": ..., "message": ...\}} и понятным текстом на русском языке, не вставляя исходный пароль в ответ. Если логин уже занят, срабатывает обработка \code{IntegrityError} по ограничению \code{uq_users_login}, и клиент получает статус \code{409} с сообщением \code{«Логин уже занят.»}.
+
+\subsection{Реализованные HTTP-маршруты}
+
+Сводка маршрутов API представлена в таблице~\ref{tab:api_routes}. На защищённых маршрутах ожидается заголовок \code{Authorization: Bearer <access_token>}.
+
+\begin{table}[H]
+  \centering
+  \caption{Список маршрутов HTTP API}
+  \label{tab:api_routes}
+  \begin{tabularx}{\textwidth}{P{4.8cm} P{3.0cm} Y}
+    \toprule
+    \textbf{Метод и путь} & \textbf{Требуемое право} & \textbf{Назначение и коды ответа} \\
+    \midrule
+    \code{GET /api/health} & --- & Проверка доступности API (\code{200}) \\
+    \code{GET /api/health/db} & --- & Проверка соединения с PostgreSQL (\code{200} или \code{503}) \\
+    \code{POST /api/register} & --- & Регистрация пользователя, выдача роли \code{user} (\code{201}, \code{409}, \code{422}) \\
+    \code{POST /api/login} & --- & Проверка пароля и выдача JWT на 30 минут (\code{200}, \code{401}) \\
+    \code{GET /api/me} & \code{profile.read} & Профиль, список ролей и прав текущего пользователя (\code{200}, \code{401}, \code{403}) \\
+    \code{GET /api/users} & \code{users.read} & Список ID и логинов без хэшей паролей (\code{200}, \code{401}, \code{403}) \\
+    \code{PUT /api/users/{id}/roles/{role}} & \code{roles.manage} & Назначение роли пользователю с идемпотентной вставкой (\code{204}, \code{401}, \code{403}, \code{404}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+При регистрации создание записи в \code{users} и привязка роли по умолчанию \code{user} в \code{user_roles} выполняются внутри одной транзакции. На защищённых маршрутах зависимость \code{get_current_user} проверяет подпись токена и срок действия \code{exp}, а затем обработчик заново запрашивает актуальные права пользователя из базы данных~--- поэтому изменение или отзыв роли начинает действовать сразу, без перевыпуска токена.
+
+\subsection{Безопасность и логирование}
+
+В проекте применены следующие меры защиты:
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em]
+  \item \textbf{Хэширование Argon2id.} Пароли хэшируются библиотекой \code{argon2-cffi} со случайной солью. На старте приложения проверяется переменная \code{HASH_SCHEME=argon2id}, а параметры стоимости вычитываются из \code{ARGON2_TIME_COST} (по умолчанию~3), \code{ARGON2_MEMORY_COST} (65536~КБ) и \code{ARGON2_PARALLELISM} (2).
+  \item \textbf{JWT и секретный ключ.} Токены подписываются по алгоритму \code{HS256}. При запуске сервер проверяет, что \code{SECRET_KEY} задан и его длина не меньше 32~байт.
+  \item \textbf{Защита от инъекций и утечек в логах.} Все запросы к PostgreSQL строятся параметризованно через SQLAlchemy, при этом выставлены параметры \code{echo=False} и \code{hide_parameters=True}. Секреты хранятся в локальном \code{.env} (с правами \code{0600}), который исключён из Git, а \code{.env.example} содержит только шаблоны.
+  \item \textbf{Разграничение прав на сервере.} Даже если пользователь отправит запрос в обход интерфейса, маршруты \code{/api/me}, \code{/api/users} и \code{/api/users/\{id\}/roles/\{role\}} выполняют серверную проверку прав из БД и возвращают \code{403}.
+  \item \textbf{Структурированное логирование.} Логгер \code{uvicorn.error} записывает события в JSON-формате: на уровне \code{INFO}~--- \code{registration_succeeded}, \code{registration_login_conflict}, \code{request_validation_failed}; на уровне \code{ERROR}~--- \code{default_role_missing}, \code{registration_integrity_error}, \code{registration_database_error}. Сырые пароли, хэши и токены в логи не попадают.
+\end{enumerate}
+
+% =========================================================================
+% РАЗДЕЛ 3
+% =========================================================================
+\newpage
+\section{Клиентская часть и демонстрация модели доступа}
+
+\subsection{Регистрация и аутентификация в интерфейсе}
+
+Клиентская часть расположена в каталоге \code{frontend/} и включает три основных маршрута: \code{/register}, \code{/login} и главную страницу \code{/}. Запросы к серверу проходят через обёртку \code{apiRequest} (\code{frontend/src/lib/api.ts}), которая использует адрес \code{VITE_API_URL} и разбирает ошибки ответа сервера.
+
+На странице \code{/register} (\code{frontend/src/pages/register.tsx}) размещена форма с полями \code{login} и \code{password} и кнопкой показа/скрытия пароля. При вводе пароля пользователю в реальном времени подсвечиваются выполненные требования (длина, регистр букв, цифра, спецсимвол). При успешном ответе \code{201} приложение перенаправляет на страницу входа \code{/login}, а при ошибках \code{409} или \code{422} выводит понятное сообщение (рисунки~\ref{fig:img4} и~\ref{fig:img5}).
+
+% \screenshot{img4.png}{fig:img4}{Форма регистрации на странице \texttt{/register} с индикацией правил надёжности пароля}
+\begin{figure}
+    \includegraphics[width=0.6\textwidth]{img4.png}
+    \centering
+    \caption{Форма регистрации на странице \texttt{/register} с индикацией правил надёжности пароля}
+    \ref{fig:img4}
+\end{figure}
+
+% \screenshot{img5.png}{fig:img5}{Отображение ошибки при попытке регистрации с уже занятым логином (ответ 409)}
+\begin{figure}
+    \includegraphics[width=0.6\textwidth]{img5.png}
+    \centering
+    \caption{Отображение ошибки при попытке регистрации с уже занятым логином (ответ 409)}
+    \ref{fig:img5}
+\end{figure}
+
+На странице \code{/login} пользователь вводит логин и пароль, получает \code{access_token}, который сохраняется в \code{localStorage}, и переходит в панель управления доступом \code{/}.
+
+\subsection{Различия интерфейса для ролей user, moderator и admin}
+
+Главная страница (\code{frontend/src/pages/main.tsx}) загружает профиль через \code{GET /api/me} и подстраивает доступные блоки под список разрешений пользователя:
+\begin{itemize}
+  \item \textbf{Обычный пользователь (\code{user}):} видит карточку своего профиля, идентификатор и выданное право \code{profile.read}. Блок со списком пользователей показывает заглушку о недостатке прав, а панель управления ролями сообщает, что действие доступно только администратору (рисунок~\ref{fig:img6});
+  \item \textbf{Модератор (\code{moderator}):} кроме профиля, получает право \code{users.read}~--- интерфейс запрашивает \code{GET /api/users} и выводит список всех зарегистрированных учётных записей с кнопкой обновления. Панель назначения ролей по-прежнему недоступна (рисунок~\ref{fig:img7});
+  \item \textbf{Администратор (\code{admin}):} обладает полным набором прав, включая \code{roles.manage}. Он может выбрать любого пользователя из списка, отметить целевую роль (\code{user}, \code{moderator} или \code{admin}) и применить изменения через \code{PUT /api/users/\{id\}/roles/\{role\}} (рисунок~\ref{fig:img8}).
+\end{itemize}
+
+\screenshot{img6.png}{fig:img6}{Панель управления доступом под учётной записью с ролью \texttt{user}}
+
+\screenshot{img7.png}{fig:img7}{Просмотр списка пользователей под учётной записью с ролью \texttt{moderator}}
+
+\screenshot{img8.png}{fig:img8}{Назначение роли пользователю под учётной записью с ролью \texttt{admin}}
+
+% =========================================================================
+% РАЗДЕЛ 4
+% =========================================================================
+\newpage
+\section{Контейнеризация и запуск проекта}
+
+Для развёртывания базы данных, миграций и серверного приложения используется \code{docker-compose.yml}. В нём описаны три сервиса:
+\begin{itemize}
+  \item \code{db}~--- PostgreSQL~18 (\code{postgres:18-bookworm}) с постоянным томом \code{postgres_data}, пробросом порта \code{127.0.0.1:5433:5432} и проверкой готовности через \code{pg_isready}. При инициализации скрипт \code{10_app_user.sql} создаёт пользователя приложения с отдельным паролем (отличным от пароля \code{postgres});
+  \item \code{db_migrate}~--- одноразовый контейнер на базе \code{database/Dockerfile.migrations}, который дожидается готовности \code{db}, запускает \code{python -m alembic upgrade head} от непривилегированного пользователя \code{10001:10001} и завершается;
+  \item \code{backend}~--- контейнер FastAPI (\code{backend/Dockerfile}, также под пользователем \code{10001:10001}), который стартует только после успешного завершения \code{db_migrate} и слушает порт \code{8000}.
+\end{itemize}
+
+Подготовка файла \code{.env} выполняется командой \code{python -m database.configure_docker}~--- скрипт сам генерирует случайные \code{POSTGRES_ADMIN_PASSWORD}, \code{POSTGRES_DOCKER_PASSWORD} и \code{SECRET_KEY}, формирует строку подключения \code{DOCKER_DATABASE_URL} с хостом \code{db:5432} и не перезаписывает уже существующие секреты при повторном запуске. После этого проект поднимается командой \code{docker compose up --build}, а клиентская часть запускается локально в режиме разработки через \code{npm run dev} в каталоге \code{frontend/} (на порту \code{5173}, который разрешён в настройках CORS на backend).
+
+На рисунке~\ref{fig:img9} показана проверка запущенных контейнеров и доступности HTTP API.
+
+\screenshot{img9.png}{fig:img9}{Состояние сервисов в \texttt{docker compose ps -a} и проверка работы HTTP API}
+
+% =========================================================================
+% РАЗДЕЛ 5
+% =========================================================================
+\newpage
+\section{Тестирование и контроль версий}
+
+\subsection{Автотесты базы данных}
+
+Набор интеграционных тестов \code{tests/database/test_database.py} запускается против отдельной тестовой базы \code{pasis_db_test} с применёнными миграциями; каждый тест изолируется в транзакции с откатом. Всего реализовано 23~проверки:
+\begin{itemize}
+  \item генерация \code{id} и \code{created_at}, запрет дубликатов логина (\code{23505}), неверного формата логина и пустого хэша пароля;
+  \item точный набор прав для каждой из трёх ролей (\code{user}, \code{moderator}, \code{admin});
+  \item объединение прав при наличии нескольких ролей, отзыв роли и поведение при отсутствии ролей;
+  \item каскадное удаление связей при удалении пользователя или роли и корректное экранирование спецсимволов в пароле URL подключения.
+\end{itemize}
+
+Все 23 теста успешно пройдены (рисунок~\ref{fig:img10}).
+
+\screenshot{img10.png}{fig:img10}{Результат выполнения тестов базы данных (\texttt{pytest tests/database -q}: 23 passed)}
+
+\subsection{Автотесты HTTP API}
+
+В файле \code{tests/backend/test_api.py} реализовано 5~автотестов на базе \code{FastAPI TestClient} и отдельной базы \code{pasis_api_test}:
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em]
+  \item \code{test_register_creates_user_with_argon2id_hash}~--- успешная регистрация (\code{201}), проверка формата хэша \code{\$argon2id\$}, верификация пароля и наличие роли \code{user};
+  \item \code{test_register_rejects_duplicate_login}~--- отказ при повторной регистрации того же логина со статусом \code{409};
+  \item \code{test_register_rejects_weak_password}~--- отклонение слабого пароля со статусом \code{422} и проверка, что сам пароль не попал в тело ответа;
+  \item \code{test_user_cannot_list_users}~--- пользователь с ролью \code{user} получает \code{403} при запросе \code{GET /api/users};
+  \item \code{test_admin_grants_moderator_access}~--- администратор назначает обычному пользователю роль \code{moderator} (\code{204}), после чего тот получает доступ к \code{GET /api/users} (\code{200}).
+\end{enumerate}
+
+Результат запуска \code{python -m pytest -q tests/backend} показан на рисунке~\ref{fig:img11}.
+
+\screenshot{img11.png}{fig:img11}{Результат выполнения автотестов API (\texttt{pytest -q tests/backend}: 5 passed)}
+
+\subsection{Контроль версий Git}
+
+Разработка велась в общем репозитории Git с разделением работы по компонентам. История коммитов и состояние ветки представлены на рисунке~\ref{fig:img12}.
+
+\screenshot{img12.png}{fig:img12}{История коммитов и ветка Git проекта}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе лабораторной работы №~4 мы разработали веб-приложение с регистрацией, входом и ролевой моделью разграничения доступа (RBAC):
+\begin{itemize}
+  \item В PostgreSQL спроектирована схема из пяти таблиц с ограничениями уникальности, формата логина и каскадным удалением связей, подготовлены миграции Alembic \code{0001_schema} и \code{0002_rbac_seed} с ролями \code{user}, \code{moderator} и \code{admin};
+  \item На FastAPI создан HTTP API: пароли хэшируются алгоритмом Argon2id со случайной солью и настраиваемыми параметрами стоимости, вход защищён JWT-токенами, а все права проверяются на сервере;
+  \item Добавлено структурированное JSON-логирование событий регистрации и ошибок без вывода открытых паролей;
+  \item На React и TypeScript сделан клиентский интерфейс, показывающий регистрацию, обработку ошибок и разные возможности для ролей \code{user}, \code{moderator} и \code{admin};
+  \item Настроено развёртывание БД, миграций и backend через \code{docker-compose.yml}, а работа всех ключевых сценариев подтверждена 28~автотестами (23~теста БД и 5~тестов API).
+\end{itemize}
+
+% =========================================================================
+% СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries \MakeUppercase{Список использованных источников}}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.25cm, labelsep=0.4em, itemsep=4pt]
+  \item Документация FastAPI [Электронный ресурс]. – URL: \url{https://fastapi.tiangolo.com/} (дата обращения: 27.11.2026).
+  \item Документация SQLAlchemy 2.0 и Alembic [Электронный ресурс]. – URL: \url{https://docs.sqlalchemy.org/} (дата обращения: 27.11.2026).
+  \item Документация PostgreSQL 18 [Электронный ресурс]. – URL: \url{https://www.postgresql.org/docs/} (дата обращения: 27.11.2026).
+  \item Библиотека argon2-cffi: хэширование паролей [Электронный ресурс]. – URL: \url{https://argon2-cffi.readthedocs.io/} (дата обращения: 27.11.2026).
+\end{enumerate}
+
+\end{document}
