@@ -1,0 +1,546 @@
+\documentclass[a4paper]{article}
+\usepackage[fontsize=12pt]{scrextend}
+
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ (левое 3 см, правое 1 см, верхнее и нижнее по 2 см) ---
+\usepackage[left=30mm, right=10mm, top=20mm, bottom=20mm]{geometry}
+
+% --- Интервалы и абзацный отступ (1.25 см, 1.5 интервал) ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Пакеты для таблиц, списков, математики и графики ---
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+
+% Настройка списков по требованиям ГОСТ
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+
+\makeatletter
+\def\cyralph#1{\expandafter\@cyralph\csname c@#1\endcsname}
+\def\@cyralph#1{%
+  \ifcase#1\or а\or б\or в\or г\or д\or е\or ж\or з\or и\or к\or л\or м\or н\or о\or п\fi
+}
+\makeatother
+\AddEnumerateCounter{\cyralph}{\@cyralph}{м}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\cyralph*)}
+
+\usepackage{graphicx}
+
+% --- Листинги команд ---
+\usepackage{listings}
+\usepackage{xcolor}
+
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    columns=flexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    tabsize=2,
+    showstringspaces=false,
+    keywordstyle=\bfseries\color{blue!70!black},
+    commentstyle=\itshape\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=none
+}
+
+% --- Оформление заголовков по ГОСТ ---
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesection\quad}
+  {0pt}
+  {\MakeUppercase}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsection\quad}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsubsection\quad}
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Настройка подписей к рисункам и таблицам
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={small},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={small},
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% --- Оглавление по ГОСТ ---
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\makeatletter
+\renewcommand{\@cftmaketoctitle}{}
+\makeatother
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+    \singlespacing
+    \centering
+    {\small МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\scriptsize \textbf{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}}\\
+    {\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.8cm]
+
+    \textbf{Факультет безопасности информационных технологий}\\[0.6cm]
+
+    \textbf{Направление подготовки: 10.03.01 Информационная безопасность} \\
+    \textbf{Образовательная программа: «Технологии защиты информации»} \\[0.6cm]
+
+    \textbf{Дисциплина:} \\
+    \textit{\textbf{«Компьютерные сети»}} \\[1.2cm]
+
+    {\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №3}\\
+    \textit{{\bfseries «Основы администрирования маршрутизируемых компьютерных сетей»}}\\[2.5cm]
+
+    \begin{flushright}
+        \textbf{Выполнил студент:} \\ [0.5em]
+        Пахомов Владимир Юрьевич / \raisebox{-0.3\height}{\includegraphics[width=1.3cm]{sign1.png}} \\
+        {\scriptsize{\textit{ФИО \hspace{2cm} Подпись \hspace{0.3cm}}}} \\ [0.3cm]
+
+        \textbf{Проверил:}\\ [0.5em]
+        Ярошевский Дмитрий Сергеевич / \underline{\hspace{2.5cm}} \\
+        {\scriptsize{\textit{ФИО \hspace{2.5cm} Подпись \hspace{0.5cm}}}} \\ [1.2cm]
+
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Отметка о выполнении}} \\
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Дата}}
+    \end{flushright}
+
+    \vfill
+    Санкт-Петербург\\
+    2026
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\begin{center}
+    {\bfseries \MakeUppercase{Содержание}}
+\end{center}
+\vspace{-0.5cm}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+Функционирование современных телекоммуникационных систем базируется на принципах пакетной коммутации и сетевой маршрутизации, реализуемых на третьем (L3) уровне эталонной модели взаимодействия открытых систем (OSI). Сетевой уровень полностью отделяет вышестоящие протоколы от физической архитектуры и технологий канального уровня, организуя эффективную доставку дейтаграмм между сегментами сети.
+
+\textbf{Цель работы} --- практическое освоение методов конфигурирования сетевых интерфейсов, статической и асимметричной маршрутизации дейтаграмм в сетях протоколов IPv4 и IPv6, построения межсетевых экранов с помощью пакетного фильтра \texttt{iptables}, а также организация передачи данных и инспекции трафика в операционных системах семейства Linux.
+
+В соответствии с требованиями для выполнения работы на максимальную оценку 5А в исследовании решаются следующие задачи:
+\begin{itemize}
+    \item развёртывание виртуального сетевого стенда из четырех маршрутизаторов под управлением ОС Linux в среде Oracle VirtualBox;
+    \item расчёт схемы адресации IPv4/IPv6 на основе фамилии и имени студента с выделением соединений типа «точка--точка» с маской \texttt{/30};
+    \item организация сетевой связности узлов и осуществление текстового обмена сообщениями между удаленными узлами с использованием утилиты \texttt{nc} (netcat);
+    \item разработка правил межсетевого экранирования на базе \texttt{iptables} для фильтрации L4-портов, IP-адресов и комбинированных характеристик пакетов;
+    \item конфигурирование и экспериментальное подтверждение асимметричной маршрутизации в протоколах IPv4 и IPv6;
+    \item реализация топологии и строгой многохоповой маршрутизации в протоколах IPv4 и IPv6;
+    \item захват сетевого трафика и анализ дампов (\texttt{.pcap}) посредством утилит \texttt{tcpdump} и \\ \texttt{traceroute}.
+\end{itemize}
+
+% =========================================================================
+% 1. РАСЧЕТ ИНДИВИДУАЛЬНЫХ ПАРАМЕТРОВ И СХЕМА СЕТИ
+% =========================================================================
+\newpage
+\section{Расчёт параметров варианта и схема адресации}
+
+\subsection{Определение вариантов заданий}
+Параметры распределения индивидуальных вариантов и сетевой адресации определяются на основе ФИО студента (Пахомов Владимир Юрьевич):
+\begin{itemize}
+    \item количество букв в имени ($A$ --- «Владимир»): $A = 8$;
+    \item количество букв в фамилии ($B$ --- «Пахомов»): $B = 7$;
+    \item суммарное число букв: $N = A + B = 8 + 7 = 15$.
+\end{itemize}
+
+Расчёт номеров индивидуальных вариантов:
+\begin{equation}
+    V_1 = 1 + (N \bmod 5) = 1 + (15 \bmod 5) = 1 + 0 = 1
+\end{equation}
+\begin{equation}
+    V_2 = 6 + (N \bmod 5) = 6 + (15 \bmod 5) = 6 + 0 = 6
+\end{equation}
+
+\subsection{Формирование пространства сетевых адресов}
+В соответствии с формулой $A.B.X.Y/M$ префикс адресов сети имеет вид \texttt{8.7.X.Y/M}. Для соединений между маршрутизаторами выбрана максимально длинная маска подсети $/30$, гарантирующая наличие ровно двух адресов для оконечных интерфейсов в каждом канале.
+
+Для протокола IPv6 адресация сформирована в глобальном префиксе \texttt{2000::/64} с внедрением индивидуального числового идентификатора: \texttt{2000:8:7:X::Y/64}. Для виртуальных интерфейсов обратной петли (\texttt{lo}) назначены адреса с масками $/32$ и $/128$ соответственно. Распределение адресов по узлам стенда сведено в таблицу~\ref{tab:ip_plan}.
+
+\begin{table}[h!]
+    \caption{Сводная таблица распределения сетевых интерфейсов стенда}
+    \label{tab:ip_plan}
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|l|l|l|X|X|}
+        \hline
+        \textbf{Узел} & \textbf{Интерфейс} & \textbf{Сеть VirtualBox} & \textbf{IPv4-адрес} & \textbf{IPv6-адрес} \\ \hline
+        \textbf{VM1}  & \texttt{lo}        & Loopback                 & 8.7.1.1/32          & 2000:8:7:1::1/128   \\
+                      & \texttt{eth0}      & \texttt{net13}           & 8.7.13.1/30         & 2000:8:7:13::1/64   \\
+                      & \texttt{eth1}      & \texttt{net12}           & 8.7.12.1/30         & 2000:8:7:12::1/64   \\
+                      & \texttt{eth2}      & \texttt{net14}           & 8.7.14.1/30         & 2000:8:7:14::1/64   \\ \hline
+        \textbf{VM2}  & \texttt{lo}        & Loopback                 & 8.7.2.2/32          & 2000:8:7:2::2/128   \\
+                      & \texttt{eth0}      & \texttt{net23}           & 8.7.23.1/30         & 2000:8:7:23::1/64   \\
+                      & \texttt{eth1}      & \texttt{net12}           & 8.7.12.2/30         & 2000:8:7:12::2/64   \\
+                      & \texttt{eth2}      & \texttt{net24}           & 8.7.24.1/30         & 2000:8:7:24::1/64   \\ \hline
+        \textbf{VM3}  & \texttt{lo}        & Loopback                 & 8.7.3.3/32          & 2000:8:7:3::3/128   \\
+                      & \texttt{eth0}      & \texttt{net34}           & 8.7.34.1/30         & 2000:8:7:34::1/64   \\
+                      & \texttt{eth1}      & \texttt{net13}           & 8.7.13.2/30         & 2000:8:7:13::2/64   \\
+                      & \texttt{eth2}      & \texttt{net23}           & 8.7.23.2/30         & 2000:8:7:23::2/64   \\ \hline
+        \textbf{VM4}  & \texttt{lo}        & Loopback                 & 8.7.4.4/32          & 2000:8:7:4::4/128   \\
+                      & \texttt{eth0}      & \texttt{net34}           & 8.7.34.2/30         & 2000:8:7:34::2/64   \\
+                      & \texttt{eth1}      & \texttt{net14}           & 8.7.14.2/30         & 2000:8:7:14::2/64   \\
+                      & \texttt{eth2}      & \texttt{net24}           & 8.7.24.2/30         & 2000:8:7:24::2/64   \\ \hline
+    \end{tabularx}
+\end{table}
+
+Сетевой адаптер 4 на всех виртуальных машинах подключён в режиме трансляции сетевых адресов (NAT) с динамическим адресом \texttt{10.0.5.15/24} и пробросом TCP-портов 2201--2204 для управления виртуальными машинами по протоколу SSH.
+
+% =========================================================================
+% 2. ВЫПОЛНЕНИЕ ОБЩЕЙ ЧАСТИ ЗАДАНИЯ
+% =========================================================================
+\newpage
+\section{Выполнение общей части задания}
+
+\subsection{Настройка системных параметров ядра и базовой связности}
+Для обеспечения пересылки сетевых пакетов на всех маршрутизаторах была активирована маршрутизация IPv4/IPv6 дейтаграмм. Дополнительно выполнено полное отключение фильтрации обратного пути (\texttt{rp\_filter}), предотвращающее отбрасывание асимметричного сетевого трафика:
+\begin{lstlisting}[language=bash]
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv6.conf.all.forwarding=1
+sudo sysctl -w net.ipv4.conf.all.rp_filter=0
+sudo sysctl -w net.ipv4.conf.default.rp_filter=0
+for i in /proc/sys/net/ipv4/conf/*/rp_filter; do echo 0 | sudo tee $i > /dev/null; done
+\end{lstlisting}
+
+На узле VM4 был задан маршрут по умолчанию к подсети лаборатории через шлюз VM3:
+\begin{lstlisting}[language=bash]
+sudo ip ro add 8.7.0.0/16 via 8.7.34.1 dev eth0
+\end{lstlisting}
+
+Проверка связности между наиболее удаленными машинами VM4 (\texttt{8.7.34.2}) и VM2 (\texttt{8.7.23.1}) подтвердила корректность работы транзитного маршрутизатора VM3 (рис.~\ref{fig:base_ping}). Зафиксированное значение $\text{TTL} = 63$ доказывает прохождение через один промежуточный хоп ($64 - 1 = 63$).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{img_ping_base.png}
+    \caption{Проверка базовой сетевой связности между VM4 и VM2}
+    \label{fig:base_ping}
+\end{figure}
+
+\subsection{Передача текстовых данных утилитой nc (netcat)}
+В соответствии с п. 4 задания между удаленными узлами VM2 (сервер Б, \texttt{8.7.23.1}) и VM4 (клиент А, \texttt{8.7.34.2}) был организован TCP-сеанс с передачей текстового сообщения с именем студента:
+\begin{itemize}
+    \item Сервер Б (VM2): \texttt{nc -l 7777}
+    \item Клиент А (VM4): \texttt{nc 8.7.23.1 7777}
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img_nc.png}
+    \caption{Передача имени студента «Владимир» между машинами Б и А по протоколу TCP}
+    \label{fig:nc_demo}
+\end{figure}
+
+На рисунке~\ref{fig:nc_demo} зафиксирована успешная передача строки «Владимир» от сервера к клиенту и обратного сообщения «Hello, World!».
+
+\subsection{Конфигурирование и тестирование правил межсетевого экрана iptables}
+На узлах стенда был реализован и протестирован комплекс правил пакетной фильтрации на базе подсистемы ядра \texttt{netfilter}:
+
+\begin{enumerate}
+    \item \textbf{Блокировка целевого TCP-порта netcat (порт 7777):}
+\begin{lstlisting}[language=bash]
+sudo iptables -A OUTPUT -p tcp --dport 7777 -j DROP
+\end{lstlisting}
+          Тестирование подтвердило невозможность установления сессии: исходящие пакеты \texttt{TCP SYN} блокируются ядром в цепочке \texttt{OUTPUT}.
+
+    \item \textbf{Блокировка входящего UDP-порта (порт 7778):}
+\begin{lstlisting}[language=bash]
+sudo iptables -A INPUT -p udp --sport 7778 -j DROP
+\end{lstlisting}
+
+    \item \textbf{Блокировка исходящих пакетов с IP-адреса хоста А (\texttt{8.7.34.2}):}
+\begin{lstlisting}[language=bash]
+sudo iptables -A OUTPUT -s 8.7.34.2 -j DROP
+\end{lstlisting}
+          При активации правила генерация пакетов с адреса источника блокируется локальным сокетом с выводом системной ошибки \texttt{sendmsg: Operation not permitted}.
+
+    \item \textbf{Блокировка входящих пакетов на IP-адрес хоста Б (\texttt{8.7.23.1}):}
+\begin{lstlisting}[language=bash]
+sudo iptables -A INPUT -d 8.7.23.1 -j DROP
+\end{lstlisting}
+          Входящие запросы отбрасываются узлом назначения, что приводит к 100\% потере пакетов при тестировании утилитой \texttt{ping} (рис.~\ref{fig:iptables_ip_drop}).
+
+    \item \textbf{Блокировка ICMP-пакетов размером $>1000$ байт при $\text{TTL} < 10$:}
+\begin{lstlisting}[language=bash]
+sudo iptables -A OUTPUT -p icmp -m length --length 1029:65535 -m ttl --ttl-lt 10 -j DROP
+sudo iptables -A INPUT -p icmp -m length --length 1029:65535 -m ttl --ttl-lt 10 -j DROP
+\end{lstlisting}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img_iptables_ip.png}
+    \caption{Блокировка входящих пакетов правилом INPUT по IP-адресу хоста Б}
+    \label{fig:iptables_ip_drop}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img_iptables_icmp.png}
+    \caption{Тестирование граничных условий фильтрации ICMP-пакетов по размеру и TTL}
+    \label{fig:iptables_icmp}
+\end{figure}
+
+Результаты проверки составного правила фильтрации ICMP (рис.~\ref{fig:iptables_icmp}):
+\begin{itemize}
+    \item \textbf{Запрещённый пакет} ($\text{size} = 1050 > 1000$ и $\text{TTL} = 5 < 10$): \texttt{ping -s 1050 -t 5 8.7.23.1} --- отброшен фаерволом (\texttt{Operation not permitted});
+    \item \textbf{Разрешённый пакет 1} ($\text{size} = 1050 > 1000$, но $\text{TTL} = 15 \ge 10$): \texttt{ping -s 1050 -t 15 8.7.23.1} --- успешно передан (0\% потерь);
+    \item \textbf{Разрешённый пакет 2} ($\text{TTL} = 5 < 10$, но $\text{size} = 500 \le 1000$): \texttt{ping -s 500 -t 5 8.7.23.1} --- успешно передан (0\% потерь).
+\end{itemize}
+
+% =========================================================================
+% 3. ИССЛЕДОВАНИЕ ВАРИАНТА 1 (АСИММЕТРИЧНАЯ МАРШРУТИЗАЦИЯ)
+% =========================================================================
+\newpage
+
+\section{Реализация асимметричной маршрутизации (Вариант 1)}
+
+\subsection{Реализация для протокола IPv4}
+Согласно заданию Варианта 1 (рис. 4.5 методических указаний), необходимо организовать асимметричный путь прохождения сетевого трафика:
+\begin{itemize}
+    \item Прямой путь (Echo Request): $\text{VM4} \rightarrow \text{VM3} \rightarrow \text{VM1} \rightarrow \text{VM2}$;
+    \item Обратный путь (Echo Reply): $\text{VM2} \rightarrow \text{VM3} \rightarrow \text{VM4}$.
+\end{itemize}
+
+Для перенаправления прямого потока через верхний узел VM1 на центральном маршрутизаторе VM3 был прописан прецизионный хостовый маршрут $/32$, имеющий наивысший приоритет по правилу Longest Prefix Match над напрямую подключённой подсетью $/30$:
+\begin{lstlisting}[language=bash]
+# На VM3: перенаправление запросов к VM2 через VM1
+sudo ip route add 8.7.23.1/32 via 8.7.13.1 dev eth1
+
+# На VM1: форвардинг пакетов к VM2 через линк net12
+sudo ip route add 8.7.23.1/32 via 8.7.12.2 dev eth1
+
+# На VM2: прямой обратный маршрут в подсеть net34 через VM3
+sudo ip route add 8.7.34.0/30 via 8.7.23.2 dev eth0
+\end{lstlisting}
+
+\begin{landscape}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1.5\textwidth]{img_v1_ipv4.png}
+    \caption{Трассировка прямого и обратного пути в Варианте 1 (IPv4)}
+    \label{fig:v1_ipv4}
+\end{figure}
+\end{landscape}
+
+Результаты трассировки (рис.~\ref{fig:v1_ipv4}):
+\begin{itemize}
+    \item С узла VM4: 1-й хоп \texttt{8.7.34.1} (VM3) $\rightarrow$ 2-й хоп \texttt{8.7.13.1} (VM1) $\rightarrow$ 3-й хоп \texttt{8.7.23.1} (VM2).
+    \item С узла VM2: 1-й хоп \texttt{8.7.13.2} (VM3) $\rightarrow$ 2-й хоп \texttt{8.7.34.2} (VM4).
+\end{itemize}
+Зафиксирован полный цикл асимметрии с 3 хопами в прямом направлении и 2 хопами в обратном. Трафик зафиксирован в файле дампа \texttt{variant1\_ipv4.pcap}.
+
+\subsection{Реализация для протокола IPv6}
+Конфигурация асимметричной маршрутизации IPv6 выполнена аналогичным образом с использованием полных 128-битных адресов хостов:
+\begin{lstlisting}[language=bash]
+# На VM3:
+sudo ip -6 route add 2000:8:7:23::1/128 via 2000:8:7:13::1 dev eth1
+
+# На VM1:
+sudo ip -6 route add 2000:8:7:23::1/128 via 2000:8:7:12::2 dev eth1
+sudo ip -6 route add 2000:8:7:34::/64 via 2000:8:7:13::2 dev eth0
+
+# На VM2:
+sudo ip -6 route add 2000:8:7:34::/64 via 2000:8:7:23::2 dev eth0
+\end{lstlisting}
+
+На рисунке~\ref{fig:v1_ipv6} отражена успешная доставка дейтаграмм IPv6. Прямой маршрут от VM4 проходит узлы \texttt{2000:8:7:34::1} $\rightarrow$ \texttt{2000:8:7:13::1} $\rightarrow$ \texttt{2000:8:7:23::1}, обратный ответ следует напрямую через VM3 (\texttt{2000:8:7:13::2}). Трасса сохранена в дамп \texttt{variant1\_ipv6.pcap}.
+
+\begin{landscape}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1.5\textwidth]{img_v1_ipv6.png}
+    \caption{Трассировка прямого и обратного пути в Варианте 1 (IPv6)}
+    \label{fig:v1_ipv6}
+\end{figure}
+\end{landscape}
+
+
+
+
+% =========================================================================
+% 4. ИССЛЕДОВАНИЕ ВАРИАНТА 6 (МАРШРУТИЗАЦИЯ ЧЕРЕЗ 3 КАНАЛА)
+% =========================================================================
+\newpage
+\section{Реализация маршрутизации через 3 канала (Вариант 6)}
+
+\subsection{Реализация для протокола IPv4}
+По условиям Варианта 6 (рис. 4.10 методических указаний) адресация узлов привязана к интерфейсам обратной петли (\texttt{lo}), а маршрутизация должна обеспечивать обмен между любыми узлами строго через **3 транзитных канала связи**.
+
+Для выполнения топологических условий были задействованы сегменты \texttt{net14} (\texttt{8.7.14.0/30}) и \texttt{net24} (\texttt{8.7.24.0/30}). При проверке с узла VM3 (\texttt{8.7.3.3}) сформированы три независимых маршрута:
+\begin{enumerate}
+    \item До узла 1 (\texttt{8.7.1.1}): каналы $3 \rightarrow 4 \rightarrow 2 \rightarrow 1$ (каналы: \texttt{net34}, \texttt{net24}, \texttt{net12});
+    \item До узла 2 (\texttt{8.7.2.2}): каналы $3 \rightarrow 4 \rightarrow 1 \rightarrow 2$ (каналы: \texttt{net34}, \texttt{net14}, \texttt{net12});
+    \item До узла 4 (\texttt{8.7.4.4}): каналы $3 \rightarrow 2 \rightarrow 1 \rightarrow 4$ (каналы: \texttt{net23}, \texttt{net12}, \texttt{net14}).
+\end{enumerate}
+
+Листинги маршрутов на промежуточных узлах:
+\begin{lstlisting}[language=bash]
+# На VM3:
+sudo ip ro replace 8.7.1.1/32 via 8.7.34.2 dev eth0
+sudo ip ro replace 8.7.2.2/32 via 8.7.34.2 dev eth0
+sudo ip ro replace 8.7.4.4/32 via 8.7.23.1 dev eth2
+
+# На VM4:
+sudo ip ro replace 8.7.1.1/32 via 8.7.24.1 dev eth2
+sudo ip ro replace 8.7.2.2/32 via 8.7.14.1 dev eth1
+sudo ip ro replace 8.7.3.3/32 via 8.7.34.1 dev eth0
+
+# На VM2:
+sudo ip ro replace 8.7.1.1/32 via 8.7.12.1 dev eth1
+sudo ip ro replace 8.7.4.4/32 via 8.7.12.1 dev eth1
+sudo ip ro replace 8.7.3.3/32 via 8.7.24.2 dev eth2
+
+# На VM1:
+sudo ip ro replace 8.7.2.2/32 via 8.7.12.2 dev eth1
+sudo ip ro replace 8.7.4.4/32 via 8.7.14.2 dev eth2
+sudo ip ro replace 8.7.3.3/32 via 8.7.12.2 dev eth1
+\end{lstlisting}
+
+Результаты проверки представлены на рисунке~\ref{fig:v6_all}: утилита \texttt{traceroute} наглядно фиксирует прохождение ровно 3 хопов для каждого целевого узла, а команда \texttt{ping -I 8.7.3.3} подтверждает 100\% доставку пакетов.
+
+\subsection{Реализация для протокола IPv6}
+Конфигурация схемы на базе протокола IPv6 произведена аналогично:
+\begin{lstlisting}[language=bash]
+# На VM3:
+sudo ip -6 ro replace 2000:8:7:1::1/128 via 2000:8:7:34::2 dev eth0
+sudo ip -6 ro replace 2000:8:7:2::2/128 via 2000:8:7:34::2 dev eth0
+sudo ip -6 ro replace 2000:8:7:4::4/128 via 2000:8:7:23::1 dev eth2
+
+# На VM4:
+sudo ip -6 ro replace 2000:8:7:1::1/128 via 2000:8:7:24::1 dev eth2
+sudo ip -6 ro replace 2000:8:7:2::2/128 via 2000:8:7:14::1 dev eth1
+sudo ip -6 ro replace 2000:8:7:3::3/128 via 2000:8:7:34::1 dev eth0
+
+# На VM2:
+sudo ip -6 ro replace 2000:8:7:1::1/128 via 2000:8:7:12::1 dev eth1
+sudo ip -6 ro replace 2000:8:7:4::4/128 via 2000:8:7:12::1 dev eth1
+sudo ip -6 ro replace 2000:8:7:3::3/128 via 2000:8:7:24::2 dev eth2
+
+# На VM1:
+sudo ip -6 ro replace 2000:8:7:2::2/128 via 2000:8:7:12::2 dev eth1
+sudo ip -6 ro replace 2000:8:7:4::4/128 via 2000:8:7:14::2 dev eth2
+sudo ip -6 ro replace 2000:8:7:3::3/128 via 2000:8:7:12::2 dev eth1
+\end{lstlisting}
+
+На рисунке~\ref{fig:v6_all} приведён консольный вывод узла VM3:
+\begin{itemize}
+    \item До \texttt{2000:8:7:1::1}: \texttt{...:34::2} $\rightarrow$ \texttt{...:24::1} $\rightarrow$ \texttt{...:1::1} (3 канала);
+    \item До \texttt{2000:8:7:2::2}: \texttt{...:34::2} $\rightarrow$ \texttt{...:14::1} $\rightarrow$ \texttt{...:2::2} (3 канала);
+    \item До \texttt{2000:8:7:4::4}: \texttt{...:24::1} $\rightarrow$ \texttt{...:12::1} $\rightarrow$ \texttt{...:4::4} (3 канала).
+\end{itemize}
+Все проверочные пинги с параметром \texttt{-I 2000:8:7:3::3} подтвердили полную сетевую доступность. Сетевые трассы сохранены в файлах \texttt{variant6\_ipv4.pcap} и \\ \texttt{variant6\_ipv6.pcap}.
+
+\begin{landscape}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1.5\textwidth]{img_v6_ipv4_ipv6.png}
+    \caption{Подтверждение маршрутизации через 3 канала для IPv4 и IPv6 (узел VM3)}
+    \label{fig:v6_all}
+\end{figure}
+\end{landscape}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В процессе выполнения учебно-исследовательской работы были детально изучены архитектура и базовые принципы администрирования маршрутизируемых сетей под управлением ОС Linux.
+
+Основные результаты и выводы работы:
+\begin{itemize}
+    \item развёрнут и сконфигурирован виртуальный лабораторный стенд из 4 маршрутизаторов с индивидуально рассчитанным адресным пространством подсетей \texttt{8.7.X.Y/30} и префиксом \texttt{2000:8:7:X::Y/64};
+    \item исследована работа механизмов пакетной фильтрации на базе \texttt{iptables}, экспериментально подтверждена селективная блокировка портов транспортного уровня, IP-адресов узлов и составных условий по длине пакета и полю TTL;
+    \item доказано, что для функционирования асимметричной маршрутизации в Linux критически важно отключение проверки обратного пути (\texttt{rp\_filter}), без чего транзитные пакеты отбрасываются ядром на сетевом уровне;
+    \item успешно реализована и верифицирована утилитами \texttt{traceroute} и \texttt{tcpdump} асимметричная схема прохождения дейтаграмм для Варианта 1 (3 хопа в прямом направлении, 2 хопа в обратном) на стеках IPv4 и IPv6;
+    \item успешно построена и верифицирована топология со строгим соблюдением длины маршрутов в 3 транзитных канала между интерфейсами \texttt{lo} для Варианта 6 на стеках IPv4 и IPv6;
+    \item сохранены дампы сетевого трафика в формате \texttt{.pcap} для каждого сценария, подтверждающие корректность передачи пакетов.
+\end{itemize}
+
+% =========================================================================
+% СПИСОК ЛИТЕРАТУРЫ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Список использованной литературы}}
+\end{center}
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННОЙ ЛИТЕРАТУРЫ}
+
+\begin{enumerate}
+    \item Алиев Т. И., Соснин В. В., Шинкарук Д. Н. Компьютерные сети и телекоммуникации: задания и тесты. --- СПб.: Университет ИТМО, 2018. --- 112 с.
+\end{enumerate}
+
+\end{document}

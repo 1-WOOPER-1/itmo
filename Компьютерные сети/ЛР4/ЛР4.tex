@@ -1,0 +1,502 @@
+\documentclass[a4paper]{article}
+\usepackage[fontsize=12pt]{scrextend}
+
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ (левое 3 см, правое 1 см, верхнее и нижнее по 2 см) ---
+\usepackage[left=30mm, right=10mm, top=20mm, bottom=20mm]{geometry}
+
+% --- Интервалы и абзацный отступ (1.25 см, 1.5 интервал) ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Пакеты для таблиц, списков, математики и графики ---
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+
+% Настройка списков по требованиям ГОСТ
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+
+\makeatletter
+\def\cyralph#1{\expandafter\@cyralph\csname c@#1\endcsname}
+\def\@cyralph#1{%
+  \ifcase#1\or а\or б\or в\or г\or д\or е\or ж\or з\or и\or к\or л\or м\or н\or о\or п\fi
+}
+\makeatother
+\AddEnumerateCounter{\cyralph}{\@cyralph}{м}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\cyralph*)}
+
+\usepackage{graphicx}
+
+% --- Листинги команд ---
+\usepackage{listings}
+\usepackage{xcolor}
+
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    columns=flexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    tabsize=2,
+    showstringspaces=false,
+    keywordstyle=\bfseries\color{blue!70!black},
+    commentstyle=\itshape\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=none
+}
+
+% --- Оформление заголовков по ГОСТ ---
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesection\quad}
+  {0pt}
+  {\MakeUppercase}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsection\quad}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsubsection\quad}
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Настройка подписей к рисункам и таблицам
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={small},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={small},
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% --- Оглавление по ГОСТ ---
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\makeatletter
+\renewcommand{\@cftmaketoctitle}{}
+\makeatother
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+    \singlespacing
+    \centering
+    {\small МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\scriptsize \textbf{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}}\\
+    {\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.8cm]
+
+    \textbf{Факультет безопасности информационных технологий}\\[0.6cm]
+
+    \textbf{Направление подготовки: 10.03.01 Информационная безопасность} \\
+    \textbf{Образовательная программа: «Технологии защиты информации»} \\[0.6cm]
+
+    \textbf{Дисциплина:} \\
+    \textit{\textbf{«Компьютерные сети»}} \\[1.2cm]
+
+    {\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №4}\\
+    \textit{{\bfseries «Протоколы локальных сетей»}}\\[2.5cm]
+
+    \begin{flushright}
+        \textbf{Выполнил студент:} \\ [0.5em]
+        Пахомов Владимир Юрьевич / \raisebox{-0.3\height}{\includegraphics[width=1.3cm]{sign1.png}} \\
+        {\scriptsize{\textit{ФИО \hspace{2cm} Подпись \hspace{0.3cm}}}} \\ [0.3cm]
+
+        \textbf{Проверил:}\\ [0.5em]
+        Ярошевский Дмитрий Сергеевич / \underline{\hspace{2.5cm}} \\
+        {\scriptsize{\textit{ФИО \hspace{2.5cm} Подпись \hspace{0.5cm}}}} \\ [1.2cm]
+
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Отметка о выполнении}} \\
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Дата}}
+    \end{flushright}
+
+    \vfill
+    Санкт-Петербург\\
+    2026
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\begin{center}
+    {\bfseries \MakeUppercase{Содержание}}
+\end{center}
+\vspace{-0.5cm}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+Разделение локальной сети на виртуальные сегменты (VLAN) позволяет изолировать широковещательный трафик, гибко управлять доступом пользователей и логически группировать устройства независимо от их физического расположения. Чтобы устройства из разных VLAN всё же могли обмениваться данными, в сети используют магистральные каналы (trunk) с тегированием кадров по стандарту IEEE 802.1Q и межвлановую маршрутизацию (в том числе по схеме Router-on-a-Stick).
+
+\textbf{Цель работы} --- получить представление об основных протоколах, используемых в локальных сетях, и изучить основы настройки управляемых коммутаторов Cisco.
+
+В ходе работы нужно решить следующие задачи:
+\begin{enumerate}
+    \item собрать лабораторный стенд в среде GNS3 согласно заданной сетевой схеме;
+    \item создать на коммутаторах необходимые VLAN в соответствии с вариантом;
+    \item выставить на каждом коммутаторе режимы портов и привязать VLAN (\texttt{access} и \texttt{trunk});
+    \item перевести канал между центральным коммутатором и роутером в режим транка;
+    \item создать на роутере сабинтерфейсы под каждый VLAN и назначить им адреса шлюзов;
+    \item настроить на роутере DHCP-сервер для каждого VLAN с пулом выдачи адресов с \texttt{.10} по \texttt{.100}.
+\end{enumerate}
+
+% =========================================================================
+% 1. СБОРКА СТЕНДА И ПЛАН АДРЕСАЦИИ
+% =========================================================================
+\newpage
+\section{Сборка лабораторного стенда и схема адресации}
+
+\subsection{Выбор варианта и особенности развёртывания в GNS3}
+Работа выполнялась по \textbf{Варианту 1} методических указаний:
+\begin{itemize}
+    \item схема IP-адресации: \texttt{192.168.X.0/24}, где \texttt{X} --- номер VLAN;
+    \item используемые VLAN: \texttt{10}, \texttt{15}, \texttt{20};
+    \item особенность топологии: сегмент \texttt{VLAN 15} распределён сразу между двумя коммутаторами уровня доступа, что позволяет проверить прохождение тегированного трафика одного VLAN через магистральные каналы.
+\end{itemize}
+
+Стенд разворачивался в среде GNS3 3.1. В качестве маршрутизатора \texttt{R1} использовался образ Cisco 3725. В роли L2-коммутаторов \texttt{R2}, \texttt{R3} и \texttt{R4} также были использованы маршрутизаторы \texttt{c3725} с установленным в первый слот модулем коммутации \texttt{NM-16ESW} (порты \texttt{FastEthernet1/0}--\texttt{FastEthernet1/15}).
+
+При настройке виртуального оборудования потребовались две доработки:
+\begin{itemize}
+    \item у коммутаторов \texttt{R2}--\texttt{R4} был задан размер флеш-памяти (\texttt{disk0 = 16} МБ) и выполнено форматирование \texttt{format flash:}, так как без этого база VLAN (\texttt{vlan.dat}) не сохранялась;
+    \item на роутере \texttt{R1} объём оперативной памяти увеличен со стандартных 128 до 256 МБ (и NVRAM до 256 КБ), поскольку при включении DHCP-сервера и NAT не хватало памяти для запуска процесса \texttt{DHCPD Receive}.
+\end{itemize}
+
+\subsection{Схема соединений и план IP-адресации}
+Итоговая топология собранного стенда приведена на рисунке~\ref{fig:topology}, а распределение портов и подсетей --- в таблицах~\ref{tab:ports} и~\ref{tab:vlans}. Важно отметить, что на коммутаторах \texttt{c3725 + NM-16ESW} встроенные порты \texttt{f0/0} и \texttt{f0/1} являются маршрутизируемыми (L3) и не поддерживают режим \texttt{switchport}, поэтому все соединения коммутаторов подключены строго к портам модуля \texttt{f1/0}--\texttt{f1/3}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig_topology.png}
+    \caption{Схема лабораторного стенда в среде GNS3}
+    \label{fig:topology}
+\end{figure}
+
+\begin{table}[h!]
+    \caption{Таблица физических соединений и режимов портов}
+    \label{tab:ports}
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|l|l|l|X|}
+        \hline
+        \textbf{Узел A (порт)} & \textbf{Узел B (порт)} & \textbf{Режим} & \textbf{Назначение / VLAN} \\ \hline
+        \texttt{NAT1 (nat0)} & \texttt{R1 (Fa0/0)} & L3 (DHCP) & Внешнее подключение к узлу NAT \\ \hline
+        \texttt{R1 (Fa0/1)}  & \texttt{R2 (Fa1/2)} & Trunk (802.1Q) & Аплинк от центрального коммутатора к роутеру \\ \hline
+        \texttt{R2 (Fa1/0)}  & \texttt{R3 (Fa1/0)} & Trunk (802.1Q) & Магистраль к левому коммутатору доступа \\ \hline
+        \texttt{R2 (Fa1/1)}  & \texttt{R4 (Fa1/1)} & Trunk (802.1Q) & Магистраль к правому коммутатору доступа \\ \hline
+        \texttt{R3 (Fa1/1)}  & \texttt{PC1 (e0)}   & Access & Клиентский порт в \texttt{VLAN 10} \\ \hline
+        \texttt{R3 (Fa1/2)}  & \texttt{PC2 (e0)}   & Access & Клиентский порт в \texttt{VLAN 15} \\ \hline
+        \texttt{R4 (Fa1/2)}  & \texttt{PC3 (e0)}   & Access & Клиентский порт в \texttt{VLAN 15} \\ \hline
+        \texttt{R4 (Fa1/3)}  & \texttt{PC4 (e0)}   & Access & Клиентский порт в \texttt{VLAN 20} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[h!]
+    \caption{План IP-адресации и параметры DHCP для каждого VLAN}
+    \label{tab:vlans}
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|c|l|l|l|X|}
+        \hline
+        \textbf{VLAN} & \textbf{Подсеть} & \textbf{Шлюз (\texttt{R1})} & \textbf{Пул DHCP} & \textbf{Подключённые узлы} \\ \hline
+        10 & \texttt{192.168.10.0/24} & \texttt{192.168.10.1} & \texttt{.10 -- .100} & \texttt{PC1} (на \texttt{R3}) \\ \hline
+        15 & \texttt{192.168.15.0/24} & \texttt{192.168.15.1} & \texttt{.10 -- .100} & \texttt{PC2} (на \texttt{R3}), \texttt{PC3} (на \texttt{R4}) \\ \hline
+        20 & \texttt{192.168.20.0/24} & \texttt{192.168.20.1} & \texttt{.10 -- .100} & \texttt{PC4} (на \texttt{R4}) \\ \hline
+    \end{tabularx}
+\end{table}
+
+% =========================================================================
+% 2. НАСТРОЙКА КОММУТАТОРОВ
+% =========================================================================
+\newpage
+\section{Настройка коммутаторов: VLAN, access и trunk}
+
+\subsection{Конфигурация коммутаторов R2, R3 и R4}
+Поскольку в качестве коммутаторов использовались устройства на базе \texttt{c3725 + NM-16ESW}, на каждом из них сначала отключалась L3-маршрутизация (\texttt{no ip routing}), после чего в режиме глобальной конфигурации создавались виртуальные сети \texttt{10}, \texttt{15} и \texttt{20}.
+
+Магистральные порты переводились в режим транка с явным указанием инкапсуляции \texttt{dot1q} (\texttt{switchport trunk encapsulation dot1q}). На клиентских портах в режиме \texttt{access} дополнительно включалась функция \texttt{spanning-tree portfast}, чтобы порт сразу переходил в состояние пересылки трафика и компьютеры не ждали 30 секунд сходимости STP при запросе адреса по DHCP.
+
+\begin{lstlisting}[caption={Конфигурация центрального коммутатора R2}]
+configure terminal
+no ip routing
+vlan 10
+vlan 15
+vlan 20
+exit
+interface range FastEthernet1/0 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Конфигурация левого коммутатора доступа R3}]
+configure terminal
+no ip routing
+vlan 10
+vlan 15
+vlan 20
+exit
+interface FastEthernet1/0
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+interface FastEthernet1/1
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet1/2
+ switchport mode access
+ switchport access vlan 15
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Конфигурация правого коммутатора доступа R4}]
+configure terminal
+no ip routing
+vlan 10
+vlan 15
+vlan 20
+exit
+interface FastEthernet1/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+interface FastEthernet1/2
+ switchport mode access
+ switchport access vlan 15
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet1/3
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+\end{lstlisting}
+
+\subsection{Проверка таблицы VLAN и транков}
+После применения настроек на всех трёх коммутаторах выполнена проверка командами \texttt{show vlan-switch brief} и \texttt{show interfaces trunk} (рис.~\ref{fig:switches_check}). Вывод подтверждает, что все три VLAN активны, клиентские порты корректно распределены по своим VLAN (\texttt{R3 Fa1/1} в VLAN 10, \texttt{R3 Fa1/2} и \texttt{R4 Fa1/2} в VLAN 15, \texttt{R4 Fa1/3} в VLAN 20), а магистральные порты работают в режиме \texttt{802.1q trunking} и пропускают трафик VLAN \texttt{1, 10, 15, 20}.
+
+\begin{landscape}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1.5\textwidth]{fig_switches_check.png}
+    \caption{Проверка таблиц VLAN и состояния транковых портов на R2, R3 и R4}
+    \label{fig:switches_check}
+\end{figure}
+\end{landscape}
+
+% =========================================================================
+% 3. НАСТРОЙКА РОУТЕРА И DHCP-СЕРВЕРА
+% =========================================================================
+\newpage
+\section{Настройка межвлановой маршрутизации и DHCP на R1}
+
+\subsection{Настройка сабинтерфейсов и пулов DHCP}
+Для маршрутизации между VLAN 10, 15 и 20 на интерфейсе \texttt{FastEthernet0/1} роутера \texttt{R1}, подключённом к транковому порту \texttt{R2 Fa1/2}, реализована схема Router-on-a-Stick. Сам физический интерфейс переведён в активное состояние без IP-адреса, а для каждого VLAN создан логический сабинтерфейс с тегированием IEEE 802.1Q и адресом шлюза \texttt{.1}.
+
+Чтобы DHCP-сервер выдавал адреса строго в диапазоне с \texttt{.10} по \texttt{.100}, для каждой подсети с помощью \texttt{ip dhcp excluded-address} были зарезервированы и исключены из раздачи адреса \texttt{.1}--\texttt{.9} и \texttt{.101}--\texttt{.254}. Дополнительно на \texttt{R1} настроена трансляция адресов (NAT overload) через внешний интерфейс \texttt{FastEthernet0/0}, подключённый к \texttt{NAT1}.
+
+\begin{lstlisting}[caption={Конфигурация сабинтерфейсов, DHCP и NAT на роутере R1}]
+configure terminal
+
+interface FastEthernet0/0
+ ip address dhcp
+ ip nat outside
+ no shutdown
+
+interface FastEthernet0/1
+ no shutdown
+
+interface FastEthernet0/1.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+
+interface FastEthernet0/1.15
+ encapsulation dot1Q 15
+ ip address 192.168.15.1 255.255.255.0
+ ip nat inside
+
+interface FastEthernet0/1.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+exit
+
+ip dhcp excluded-address 192.168.10.1 192.168.10.9
+ip dhcp excluded-address 192.168.10.101 192.168.10.254
+ip dhcp excluded-address 192.168.15.1 192.168.15.9
+ip dhcp excluded-address 192.168.15.101 192.168.15.254
+ip dhcp excluded-address 192.168.20.1 192.168.20.9
+ip dhcp excluded-address 192.168.20.101 192.168.20.254
+
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+
+ip dhcp pool VLAN15
+ network 192.168.15.0 255.255.255.0
+ default-router 192.168.15.1
+ dns-server 8.8.8.8
+
+ip dhcp pool VLAN20
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface FastEthernet0/0 overload
+end
+write memory
+\end{lstlisting}
+
+\subsection{Проверка интерфейсов и таблицы аренды DHCP}
+Проверка состояния интерфейсов командой \texttt{show ip interface brief} и выданных адресов командой \texttt{show ip dhcp binding} представлена на рисунке~\ref{fig:r1_status}. Все сабинтерфейсы находятся в состоянии \texttt{up/up}, внешний интерфейс \texttt{FastEthernet0/0} получил от \texttt{NAT1} адрес \texttt{192.168.122.117}, а таблица привязок DHCP содержит все 4 клиентских хоста с адресами \texttt{.10} и \texttt{.11}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{fig_r1_status.png}
+    \caption{Состояние сабинтерфейсов и таблица выданных DHCP-адресов на роутере R1}
+    \label{fig:r1_status}
+\end{figure}
+
+% =========================================================================
+% 4. ПРОВЕРКА РАБОТЫ СЕТИ НА КЛИЕНТСКИХ УЗЛАХ
+% =========================================================================
+\newpage
+\section{Проверка работы сети на конечных устройствах}
+
+На каждом из четырёх виртуальных компьютеров (VPCS) был запущен запрос параметров по DHCP командой \texttt{ip dhcp} (с последующим сохранением \texttt{save}). Все узлы корректно получили адреса из своих подсетей в заданном диапазоне (табл.~\ref{tab:dhcp_results}).
+
+\begin{table}[h!]
+    \caption{Результаты получения сетевых параметров по DHCP на узлах PC1--PC4}
+    \label{tab:dhcp_results}
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|l|c|l|l|X|}
+        \hline
+        \textbf{Узел} & \textbf{VLAN} & \textbf{Полученный IP / маска} & \textbf{Шлюз} & \textbf{MAC-адрес (из таблицы DHCP)} \\ \hline
+        \texttt{PC1} & 10 & \texttt{192.168.10.10/24} & \texttt{192.168.10.1} & \texttt{0050.7966.6801} \\ \hline
+        \texttt{PC2} & 15 & \texttt{192.168.15.10/24} & \texttt{192.168.15.1} & \texttt{0050.7966.6803} \\ \hline
+        \texttt{PC3} & 15 & \texttt{192.168.15.11/24} & \texttt{192.168.15.1} & \texttt{0050.7966.6802} \\ \hline
+        \texttt{PC4} & 20 & \texttt{192.168.20.10/24} & \texttt{192.168.20.1} & \texttt{0050.7966.6800} \\ \hline
+    \end{tabularx}
+\end{table}
+
+Для проверки сквозной связности с узла \texttt{PC1} (VLAN 10) были выполнены запросы \texttt{ping} до собственного шлюза, а также до узлов в других VLAN (рис.~\ref{fig:vpcs_ping}):
+\begin{itemize}
+    \item \texttt{ping 192.168.10.1} --- отклик шлюза с \texttt{TTL=255}, потерь нет;
+    \item \texttt{ping 192.168.15.10} (\texttt{PC2}, VLAN 15) --- отклик с \texttt{TTL=63}, что подтверждает прохождение пакета через маршрутизатор \texttt{R1} ($64 - 1 = 63$);
+    \item \texttt{ping 192.168.20.10} (\texttt{PC4}, VLAN 20) --- отклик с \texttt{TTL=63}, маршрутизация между VLAN 10 и VLAN 20 работает корректно.
+\end{itemize}
+
+Дополнительно проверена связность между узлами \texttt{PC2} и \texttt{PC3} внутри одного сегмента \texttt{VLAN 15} через два транка (\texttt{R3 -- R2 -- R4}): пакеты доставляются напрямую на канальном уровне без участия маршрутизатора (\texttt{TTL=64}). Пинг до внешнего узла \texttt{8.8.8.8} через \texttt{NAT1} не прошёл из-за ограничений маршрутизации виртуального интерфейса \texttt{virbr0} на хостовой ОС, что не влияет на выполнение основных задач локальной сети.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_vpcs_ping.png}
+    \caption{Получение адресов по DHCP на узлах PC1--PC4 и проверка межвлановой связности}
+    \label{fig:vpcs_ping}
+\end{figure}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе лабораторной работы была построена и настроена сегментированная локальная сеть в среде GNS3 по схеме Варианта 1. Все поставленные задачи выполнены в полном объёме:
+\begin{itemize}
+    \item развёрнут стенд из роутера \texttt{R1}, трёх L2-коммутаторов \texttt{R2}--\texttt{R4} на базе \texttt{c3725 + NM-16ESW} и четырёх клиентских узлов VPCS;
+    \item на коммутаторах созданы сети \texttt{VLAN 10}, \texttt{VLAN 15} и \texttt{VLAN 20}, клиентские порты переведены в режим \texttt{access}, а межкоммутаторные каналы и аплинк к роутеру --- в режим \texttt{trunk} (IEEE 802.1Q);
+    \item на роутере \texttt{R1} организована межвлановая маршрутизация по схеме Router-on-a-Stick с сабинтерфейсами \texttt{Fa0/1.10}, \texttt{Fa0/1.15} и \texttt{Fa0/1.20};
+    \item настроен встроенный DHCP-сервер с пулами для каждого VLAN и ограничением выдаваемых адресов в диапазоне с \texttt{.10} по \texttt{.100};
+    \item корректность работы транков, сабинтерфейсов и DHCP подтверждена выводом диагностических команд и успешным обменом ICMP-пакетами как внутри одного VLAN, так и между разными VLAN.
+\end{itemize}
+
+% =========================================================================
+% СПИСОК ЛИТЕРАТУРЫ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Список использованной литературы}}
+\end{center}
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННОЙ ЛИТЕРАТУРЫ}
+
+\begin{enumerate}
+    \item Методические указания к лабораторной работе №4 «Протоколы локальных сетей». --- СПб.: Университет ИТМО, 2026. --- 5 с.
+    \item Олифер В. Г., Олифер Н. А. Компьютерные сети. Принципы, технологии, протоколы: Юбилейное издание. --- СПб.: Питер, 2021. --- 1008 с.
+\end{enumerate}
+
+\end{document}

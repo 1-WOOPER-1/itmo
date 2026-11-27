@@ -1,0 +1,821 @@
+\documentclass[a4paper]{article}
+\usepackage[fontsize=12pt]{scrextend}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ (левое 3 см, правое 1 см, верхнее и нижнее по 2 см) ---
+\usepackage[left=30mm, right=10mm, top=20mm, bottom=20mm]{geometry}
+
+% --- Интервалы и абзацный отступ (1.25 см, 1.5 интервал) ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Пакеты для таблиц, списков, математики и графики ---
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+
+% Настройка списков по требованиям:
+% Ненумерованные списки оформляются через длинное тире
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=--}
+
+% Вложенные нумерованные списки оформляются буквами со скобкой: а), б), в)...
+\makeatletter
+\def\cyralph#1{\expandafter\@cyralph\csname c@#1\endcsname}
+\def\@cyralph#1{%
+  \ifcase#1\or а\or б\or в\or г\or д\or е\or ж\or з\or и\or к\or л\or м\or н\or о\or п\fi
+}
+\makeatother
+\AddEnumerateCounter{\cyralph}{\@cyralph}{м}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\cyralph*)}
+
+
+\usepackage{graphicx}
+
+% --- Листинги кода ---
+\usepackage{listings}
+\usepackage{xcolor}
+
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    columns=flexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    tabsize=2,
+    showstringspaces=false,
+    keywordstyle=\bfseries\color{blue!70!black},
+    commentstyle=\itshape\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=none
+}
+
+% --- Оформление заголовков по ГОСТ ---
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesection\quad}
+  {0pt}
+  {\MakeUppercase}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsection\quad}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsubsection\quad}
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% Настройка подписей к рисункам и таблицам
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={small},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={small},
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+
+% --- Оглавление по ГОСТ ---
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\makeatletter
+\renewcommand{\@cftmaketoctitle}{}
+\makeatother
+
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+    \singlespacing
+    \centering
+    {\small МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+    {\scriptsize \textbf{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}}\\
+    {\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.8cm]
+
+    \textbf{Факультет безопасности информационных технологий}\\[0.6cm]
+
+    \textbf{Направление подготовки: 10.03.01 Информационная безопасность} \\
+    \textbf{Образовательная программа: «Технологии защиты информации»} \\[0.6cm]
+
+    \textbf{Дисциплина:} \\
+    \textit{\textbf{«Компьютерные сети»}} \\[1.2cm]
+
+
+    {\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №2}\\
+    \textit{{\bfseries «Анализ трафика компьютерных сетей утилитой Wireshark»}}\\[2.5cm]
+
+
+    \begin{flushright}
+        \textbf{Выполнил студент:} \\ [0.5em]
+        Пахомов Владимир Юрьевич / \raisebox{-0.3\height}{\includegraphics[width=1.3cm]{sign1.png}} \\
+        {\scriptsize{\textit{ФИО \hspace{2cm} Подпись \hspace{0.3cm}}}} \\ [0.3cm]
+
+        \textbf{Проверил:}\\ [0.5em]
+        Ярошевский Дмитрий Сергеевич / \underline{\hspace{2.5cm}} \\
+        {\scriptsize{\textit{ФИО \hspace{2.5cm} Подпись \hspace{0.5cm}}}} \\ [1.2cm]
+
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Отметка о выполнении}} \\
+        {\scriptsize \underline{\hspace{4cm}}} \\
+        {\scriptsize \textit{Дата}}
+    \end{flushright}
+
+    \vfill
+    Санкт-Петербург\\
+    2026
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\begin{center}
+    {\bfseries \MakeUppercase{Содержание}}
+\end{center}
+\vspace{-0.5cm}
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Введение}}
+\end{center}
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+В современных инфокоммуникационных системах передача информации базируется на принципах многоуровневой декомпозиции сетевых протоколов в соответствии с эталонной моделью взаимодействия открытых систем (OSI) и прикладным стеком протоколов TCP/IP. Для анализа функционирования сетевых протоколов, локализации неисправностей и исследования безопасности каналов передачи данных применяются анализаторы сетевых пакетов (снифферы).
+
+\textbf{Цель работы} --- практическое изучение структуры протокольных блоков данных (PDU) на различных уровнях сетевой модели OSI, исследование механизмов фрагментации пакетов, принципов трассировки маршрутов, алгоритмов кэширования веб-ресурсов, трансляции адресов и динамического конфигурирования узлов посредством анализа реального сетевого трафика в программной среде Wireshark.
+
+В процессе выполнения лабораторной работы решаются следующие задачи:
+\begin{itemize}
+    \item исследование влияния размера полезной нагрузки ICMP на фрагментацию IP-пакетов в среде Ethernet при помощи утилиты \texttt{ping};
+    \item анализ изменения поля времени жизни пакета (TTL) и обработки служебных сообщений об ошибках при трассировке маршрута с помощью \texttt{traceroute};
+    \item изучение работы протокола HTTP при первичной загрузке страницы и повторном условном запросе (\texttt{Conditional GET}) с кодом ответа \texttt{304 Not Modified};
+    \item исследование механизма разрешения доменных имён DNS и анализ структуры ресурсных записей типа \texttt{A} и \texttt{NS} через утилиту \texttt{nslookup};
+    \item анализ связывания сетевого и канального уровней протоколом ARP, а также роли шлюза по умолчанию при пересылке трафика;
+    \item исследование 4-этапного процесса динамического выделения IP-адресов по протоколу DHCP (DORA);
+    \item сравнительный анализ транспортных протоколов и характеристик трафика реального времени (текст, аудио, видео) в мультимедийных приложениях;
+    \item формальное описание порядка инкапсуляции и полей заголовков исследуемых протоколов.
+
+\end{itemize}
+
+Все эксперименты выполнялись на рабочей станции под управлением ОС Arch Linux в отношении персонального веб-ресурса студента, развернутого на сервере Nginx по доменному адресу \texttt{http://vladimir-pakhomov.vlad-server.cloud-ip.cc} \\ (IP-адрес: \texttt{82.40.57.125}), что строго удовлетворяет требованиям методических указаний.
+
+% =========================================================================
+% 1. АНАЛИЗ ТРАФИКА УТИЛИТЫ PING
+% =========================================================================
+\newpage
+\section{Анализ трафика утилиты ping}
+
+Анализ трафика производился утилитой Wireshark на ОС Arch Linux. При помощи утилиты \texttt{ping} были отправлены запросы на адрес собственного веб-сервера \\ \texttt{vladimir-pakhomov.vlad-server.cloud-ip.cc} с различными размерами поля полезной нагрузки (100, 500, 1472, 2000, 3000, 4500, 6000, 8000, 10000 байт). Для задания размера полезной нагрузки в Linux использовался ключ \texttt{-s}, а для отправки ровно одного запроса использовался ключ \texttt{-c 1}:
+
+\begin{lstlisting}
+ping -s 100 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 500 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 1472 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 2000 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 3000 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 4500 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 6000 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 8000 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+ping -s 10000 -c 1 vladimir-pakhomov.vlad-server.cloud-ip.cc
+\end{lstlisting}
+
+Собрав и проанализировав перехваченный трафик в Wireshark с фильтром \texttt{ip.addr == 82.40.57.125}, ответим на вопросы задания:
+
+\begin{enumerate}
+    \item \textbf{Имеет ли место фрагментация исходного пакета, какое поле на это указывает?} \\
+          Да, фрагментация имеет место во всех случаях, когда суммарный размер сформированного IP-пакета превышает максимальный размер передаваемого блока (MTU) сетевого интерфейса. Для локальных сетей Ethernet стандартный $\text{MTU} = 1500$ байт. На сетевом уровне IPv4 на фрагментацию указывают поля:
+          \begin{itemize}
+              \item поле флагов \texttt{Flags}: бит \texttt{More Fragments (MF)} равен 1 для промежуточных фрагментов;
+              \item поле смещения \texttt{Fragment Offset}: ненулевое значение указывает позицию данных фрагмента;
+              \item поле \texttt{Identification}: одинаковое значение идентификатора у всех частей разбитого пакета.
+          \end{itemize}
+          На рисунке~\ref{fig:ping_fragmentation} представлен пример сборки пакета размером 4500 байт (пакет №355). В строке \texttt{[IPv4 Fragments]} указаны входящие в его состав фрагменты.
+
+    \item \textbf{Какая информация указывает, является ли фрагмент пакета последним или промежуточным?} \\
+          Статус фрагмента определяется комбинацией флага \texttt{MF} и поля \texttt{Fragment Offset}:
+          \begin{itemize}
+              \item промежуточный фрагмент: установлен флаг $\text{MF} = 1$;
+              \item последний фрагмент: флаг $\text{MF} = 0$, но при этом значение поля $\text{Fragment Offset} > 0$. Это позволяет отличить последний фрагмент от нефрагментированного одиночного пакета (у которого и $\text{MF}=0$, и $\text{Offset}=0$).
+          \end{itemize}
+
+    \item \textbf{Чему равно количество фрагментов при передаче ping-пакетов?} \\
+          Заголовок IPv4 занимает 20 байт, заголовок ICMP Echo Request --- 8 байт (помещается только в первый фрагмент). Максимальный размер поля данных IPv4 в кадре Ethernet составляет $1500 - 20 = 1480$ байт (кратно 8). Количество фрагментов рассчитывается по формуле:
+          \begin{equation}
+              N_{\text{frag}} = \left\lceil \frac{L_{\text{data}} + 8}{1480} \right\rceil
+          \end{equation}
+          Экспериментальные и расчётные данные сведены в таблицу~\ref{tab:ping_fragments}.
+
+    \item \textbf{График зависимости количества фрагментов от размера пакета.} \\
+          График построен на основе данных таблицы~\ref{tab:ping_fragments} и представлен на рисунке~\ref{fig:ping_graph}.
+
+    \item \textbf{Как изменить поле TTL с помощью утилиты ping?} \\
+          В операционных системах Linux поле TTL задаётся с помощью ключа \texttt{-t}:
+          \begin{lstlisting}[language=bash]
+ping -t 32 vladimir-pakhomov.vlad-server.cloud-ip.cc
+    \end{lstlisting}
+          В ОС Windows для этой цели используется параметр \texttt{-i}.
+
+    \item \textbf{Что содержится в поле данных ping-пакета?} \\
+          В ОС Linux поле данных ICMP Echo Request формируется следующим образом: первые 16 байт занимает метка времени (\texttt{timestamp}, структура \texttt{struct timeval}), по которой утилита вычисляет время кругового обращения (RTT) при возврате ответа. Оставшаяся часть заполняется циклической шестнадцатеричной последовательностью байт с шагом инкремента 1 (\texttt{0x10 0x11 0x12...}). В ОС Windows для заполнения используется фиксированный алфавитный шаблон \texttt{abcdefghijklmnopqrstuvw...}.
+\end{enumerate}
+
+\begin{table}[h!]
+    \caption{Результаты исследования фрагментации пакетов ping}
+    \label{tab:ping_fragments}
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|X|}
+        \hline
+        \textbf{Размер данных ping (-s), байт} & \textbf{Суммарные данные IP (+ 8 байт ICMP)} & \textbf{Распределение по фрагментам, байт} & \textbf{Количество фрагментов} \\ \hline
+        100                                    & 108                                          & 108                                        & 1 (нет)                        \\ \hline
+        500                                    & 508                                          & 508                                        & 1 (нет)                        \\ \hline
+        1472                                   & 1480                                         & 1480 (граница MTU)                         & 1 (нет)                        \\ \hline
+        2000                                   & 2008                                         & 1480 + 528                                 & 2                              \\ \hline
+        3000                                   & 3008                                         & 1480 + 1480 + 48                           & 3                              \\ \hline
+        4500                                   & 4508                                         & $1480 \times 3 + 68$                       & 4                              \\ \hline
+        6000                                   & 6008                                         & $1480 \times 4 + 88$                       & 5                              \\ \hline
+        8000                                   & 8008                                         & $1480 \times 5 + 608$                      & 6                              \\ \hline
+        10000                                  & 10008                                        & $1480 \times 6 + 1128$                     & 7                              \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+                width=0.85\textwidth,
+                height=6.5cm,
+                xlabel={Размер полезной нагрузки ping, байт},
+                ylabel={Количество фрагментов},
+                xmin=0, xmax=10500,
+                ymin=0, ymax=8,
+                xtick={0, 1472, 3000, 4500, 6000, 8000, 10000},
+                ytick={1, 2, 3, 4, 5, 6, 7},
+                grid=both,
+                major grid style={line width=.2pt,draw=gray!50},
+                thick
+            ]
+            \addplot[const plot, mark=*, blue, thick] coordinates {
+                    (100,1)
+                    (500,1)
+                    (1472,1)
+                    (2000,2)
+                    (3000,3)
+                    (4500,4)
+                    (6000,5)
+                    (8000,6)
+                    (10000,7)
+                };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Зависимость количества IP-фрагментов от размера полезной нагрузки ICMP}
+    \label{fig:ping_graph}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{img341_1.png}
+    \caption{Фрагментация пакета размером 4500 байт (захват в Wireshark)}
+    \label{fig:ping_fragmentation}
+\end{figure}
+
+% =========================================================================
+% 2. АНАЛИЗ ТРАФИКА УТИЛИТЫ TRACEROUTE
+% =========================================================================
+\newpage
+\section{Анализ трафика утилиты traceroute}
+
+В операционных системах Linux стандартная утилита \texttt{traceroute} по умолчанию отправляет UDP-датаграммы на динамические порты. На Linux утилита запускалась с ключом \texttt{-I} (отправка ICMP Echo Request) и ключом \texttt{-n} (отключение разрешения DNS-имён, аналог ключа \texttt{-d} в Windows):
+
+\begin{lstlisting}
+sudo traceroute -I -n vladimir-pakhomov.vlad-server.cloud-ip.cc
+\end{lstlisting}
+
+Ответы на контрольные вопросы пункта 3.4.2:
+\begin{enumerate}
+    \item \textbf{Сколько байт содержится в заголовке IP? Сколько байт содержится в поле данных?} \\
+          В заголовке IP содержится 20 байт (рис.~\ref{fig:traceroute_packets}, секция \texttt{Internet Protocol Version 4}, поле \texttt{Header Length: 20 bytes}). В поле данных зондирующего ICMP-пакета содержится 32 байта (рис.~\ref{fig:traceroute_packets}, секция \texttt{Internet Control Message Protocol}, поле \texttt{Data: 32 bytes}).
+
+    \item \textbf{Как и почему изменяется поле TTL в следующих друг за другом ICMP-пакетах tracert?} \\
+          Значение TTL начинается с 1 и последовательно возрастает на 1 для каждой последующей тройке. При транзите через каждый маршрутизатор значение поля TTL уменьшается ровно на 1. При обнулении TTL пакет отбрасывается, а маршрутизатор возвращает отправителю сообщение об ошибке \texttt{ICMP Time-to-live exceeded} (рис.~\ref{fig:ttl-exeeded}), что позволяет раскрыть IP-адрес очередного промежуточного хопа.
+
+    \item \textbf{Чем отличаются ICMP-пакеты, генерируемые утилитой tracert, от ICMP-пакетов утилиты ping?}
+          \begin{itemize}
+              \item Начальный TTL: \texttt{ping} отправляет пакеты сразу с системным временем жизни (64 в Linux), обеспечивающим гарантированную доставку до цели; \texttt{traceroute} намеренно начинает с $\text{TTL} = 1$, пошагово наращивая его.
+              \item Число пакетов: \texttt{ping} передает по 1 запросу в секунду, а \texttt{traceroute} отправляет по 3 зонда на каждое значение TTL для оценки стабильности задержек.
+              \item Размер нагрузки: в данном эксперименте \texttt{ping} по умолчанию отправляет 56 байт нагрузки (64 байта ICMP), а \texttt{traceroute} --- 32 байта.
+              \item Ожидаемый результат: для \texttt{ping} рабочим ответом выступает \texttt{Echo Reply}; для \texttt{traceroute} на промежуточных хопах целевыми являются служебные ошибки \texttt{Time-to-live exceeded}.
+          \end{itemize}
+
+    \item \textbf{Чем отличаются пакеты «ICMP reply» от «ICMP error» и зачем нужны оба типа ответов?} \\
+          Пакет \texttt{ICMP error} генерируется промежуточным маршрутизатором при исчерпании TTL. В поле полезной нагрузки он обязательно цитирует заголовок и первые 64 бита данных исходного пакета, чтобы клиент идентифицировал отброшенный запрос. Пакет \texttt{ICMP reply} возвращается только конечным адресатом при успешной доставке и содержит копию данных запроса. Сочетание двух типов позволяет определить адреса всех промежуточных узлов и зафиксировать факт достижения целевого хоста.
+
+    \item \textbf{Что изменится в работе tracert, если убрать ключ «-d» («-n»)? Какой трафик будет генерироваться?} \\
+          Если убрать ключ \texttt{-n} (в Windows \texttt{-d}), утилита для каждого обнаруженного IP-адреса будет инициировать обратный поиск в DNS (Reverse DNS Lookup) посредством отправки PTR-запросов на 53 порт UDP. Это сгенерирует дополнительный паразитный DNS-трафик и замедлит процесс трассировки из-за ожидания таймаутов от DNS-серверов.
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img342_1.png}
+    \caption{Исходящие зондирующие ICMP-пакеты утилиты traceroute}
+    \label{fig:traceroute_packets}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img342_2.png}
+    \caption{Ответ промежуточного узла: ICMP Time-to-live exceeded}
+    \label{fig:ttl-exeeded}
+\end{figure}
+
+% =========================================================================
+% 3. АНАЛИЗ HTTP-ТРАФИКА
+% =========================================================================
+\newpage
+\section{Анализ HTTP-трафика}
+
+Исследование протокола HTTP проводилось при обращении браузера по чистому незашифрованному протоколу HTTP (порт 80) к веб-серверу Nginx, настроенному для отдачи заголовков валидации кэша.
+
+Анализ механизма передачи содержимого страницы при первичном и вторичном посещении:
+\begin{enumerate}
+    \item \textbf{Первичное обращение к веб-ресурсу:}
+          \begin{itemize}
+              \item Браузер передает безусловный запрос методом \texttt{GET/HTTP/1.1}. В запросе отсутствуют заголовки проверки свежести кэша, поскольку копия документа на клиенте отсутствует.
+              \item Сервер Nginx возвращает ответ со статусом \texttt{HTTP/1.1 200 OK} (рис.~\ref{fig:http-200}), передавая заголовки кэширования (\texttt{Last-Modified}, \texttt{ETag}, \texttt{Cache-Control: public, no-transform}).
+              \item В теле HTTP-ответа передается полное содержимое HTML-документа, о чем свидетельствует поле \texttt{File Data} и размер в \texttt{Content-Length}.
+          \end{itemize}
+
+    \item \textbf{Вторичный запрос (обновление страницы):}
+          \begin{itemize}
+              \item Браузер формирует условный запрос (\texttt{Conditional GET}), добавляя сохраненные валидаторы (рис.~\ref{fig:conditional-get}):
+                    \begin{itemize}
+                        \item \texttt{If-Modified-Since} --- дата последней модификации, полученная из прошлого ответа;
+                        \item \texttt{If-None-Match} --- значение цифрового хэша ETag.
+                    \end{itemize}
+              \item Сервер Nginx сверяет атрибуты локального файла с заголовками запроса. Так как файл на сервере не изменялся, сервер формирует ответ со статусом \texttt{HTTP/1.1 304 Not Modified} (рис.~\ref{fig:http-304}).
+              \item Тело ответа в пакете \texttt{304 Not Modified} полностью отсутствует (\texttt{Content-Length: 0}, поле \texttt{File Data} не передается). Браузер мгновенно извлекает документ из локального дискового кэша, экономя полосу пропускания канала.
+          \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img343_1.png}
+    \caption{Первичный ответ сервера: HTTP/1.1 200 OK с передачей тела страницы}
+    \label{fig:http-200}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img343_2.png}
+    \caption{Условный запрос Conditional GET с заголовком If-Modified-Since}
+    \label{fig:conditional-get}
+\end{figure}
+
+\newpage
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img343_3.png}
+    \caption{Ответ сервера HTTP/1.1 304 Not Modified без передачи тела страницы}
+    \label{fig:http-304}
+\end{figure}
+
+% =========================================================================
+% 4. АНАЛИЗ DNS-ТРАФИКА
+% =========================================================================
+\section{Анализ DNS-трафика}
+
+Перед началом захвата сетевого трафика был очищен локальный системный DNS-кэш операционной системы, чтобы исключить мгновенное разрешение имени из памяти:
+\begin{lstlisting}[language=bash]
+sudo resolvectl flush-caches
+\end{lstlisting}
+
+Захватив трафик с фильтром \texttt{dns} в момент открытия сайта, ответим на вопросы:
+\begin{enumerate}
+    \item \textbf{Почему адрес, на который отправлен DNS-запрос, не совпадает с адресом посещаемого сайта?} \\
+          Назначение службы DNS заключается в определении неизвестного клиенту сетевого IP-адреса по известному символьному доменному имени. В момент генерации запроса клиент ещё не знает IP-адрес сервера \texttt{vladimir-pakhomov.vlad-server.cloud-ip.cc}. Поэтому запрос отправляется на локальный DNS-сервер / рекурсивный резолвер (в данном случае шлюз \texttt{192.168.3.1}), указанный в системных настройках сети. И только после получения DNS-ответа с адресом \texttt{82.40.57.125} клиент начинает процедуру TCP-рукопожатия с веб-сервером.
+
+    \item \textbf{Какие бывают типы DNS-запросов?}
+          \begin{enumerate}
+              \item По логике обработки на сервере:
+                    \begin{itemize}
+                        \item Рекурсивный запрос: клиент требует от DNS-сервера полного поиска целевого адреса с опросом всей иерархии DNS (флаг \texttt{Recursion Desired = 1}, рис.~\ref{fig:dns-query}).
+                        \item Итеративный запрос: опрашиваемый сервер возвращает либо прямой ответ (если зона хранится локально), либо адрес вышестоящего авторитативного сервера, перекладывая последующие запросы на клиента.
+                    \end{itemize}
+              \item По типу запрашиваемой ресурсной записи:
+                    \begin{itemize}
+                        \item \texttt{A} --- трансляция имени в IPv4-адрес хоста;
+                        \item \texttt{AAAA} --- трансляция имени в IPv6-адрес хоста;
+                        \item \texttt{NS} --- указание авторитативных серверов имён для доменной зоны;
+                        \item \texttt{MX} --- определение почтовых шлюзов домена;
+                        \item \texttt{PTR} --- обратное разрешение IP-адреса в символьное имя;
+                        \item \texttt{CNAME} --- каноническое имя (псевдоним) узла.
+                    \end{itemize}
+          \end{enumerate}
+
+    \item \textbf{В какой ситуации нужно выполнять независимые DNS-запросы для получения содержащихся на сайте изображений?}
+          \begin{enumerate}
+              \item Запросы нужны: когда теги \texttt{<img>} ссылаются на внешние ресурсы, сторонние домены или сети CDN. Для каждого стороннего доменного имени браузер обязан выполнить отдельный DNS-запрос.
+              \item Запросы не нужны: когда изображения размещены на том же хосте и используют относительные или абсолютные пути текущего домена. В этом случае IP-адрес уже закэширован после первого обращения к сайту.
+          \end{enumerate}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img344_1.png}
+    \caption{Структура DNS-запроса типа A с флагом Recursion Desired}
+    \label{fig:dns-query}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img344_2.png}
+    \caption{Структура DNS-ответа}
+    \label{fig:dns-relpy}
+\end{figure}
+
+% =========================================================================
+% 5. АНАЛИЗ ARP-ТРАФИКА
+% =========================================================================
+\newpage
+\section{Анализ ARP-трафика}
+
+Перед захватом ARP-трафика была выполнена принудительная очистка таблицы соседей в Linux:
+\begin{lstlisting}[language=bash]
+sudo ip neigh flush all
+\end{lstlisting}
+
+После обращения к веб-ресурсу в Wireshark с фильтром \texttt{arp || http} были зафиксированы запросы сопоставления адресов. Ответы на вопросы:
+\begin{enumerate}
+    \item \textbf{Какие МАС-адреса присутствуют в захваченных пакетах ARP-протокола? Что они означают и какие устройства идентифицируют?}
+          \begin{itemize}
+              \item MAC-адрес источника: физический адрес сетевого интерфейса локального ПК студента (рис.~\ref{fig:arp-query});
+              \item Широковещательный MAC-адрес \texttt{ff:ff:ff:ff:ff:ff}: специальный L2-адрес, предписывающий коммутаторам и беспроводным точкам доставить кадр абсолютно всем узлам текущего сегмента;
+              \item MAC-адрес шлюза: физический адрес LAN-интерфейса домашнего маршрутизатора, присланный в пакете \texttt{ARP Reply} (рис.~\ref{fig:arp-reply}).
+          \end{itemize}
+
+    \item \textbf{Какие МАС-адреса присутствуют в захваченных HTTP-пакетах и что они означают?}
+          \begin{itemize}
+              \item В исходящем HTTP-запросе (Client $\rightarrow$ Server, рис.~\ref{fig:http-request}):
+                    \begin{itemize}
+                        \item \texttt{Source MAC} --- сетевая карта локального компьютера студента;
+                        \item \texttt{Destination MAC} --- адрес домашнего маршрутизатора (шлюза).
+                    \end{itemize}
+              \item Во входящем HTTP-ответе (Server $\rightarrow$ Client):
+                    \begin{itemize}
+                        \item \texttt{Source MAC} --- адрес домашнего маршрутизатора;
+                        \item \texttt{Destination MAC} --- сетевая карта локального компьютера.
+                    \end{itemize}
+          \end{itemize}
+          \textbf{Вывод:} MAC-адрес удаленного веб-сервера (\texttt{82.40.57.125}) в пакетах локального сегмента отсутствует. MAC-адреса функционируют только в пределах одного L2-домена (локальной сети) и переписываются каждым транзитным маршрутизатором при пересылке кадра в следующий сегмент.
+
+    \item \textbf{Для чего ARP-запрос содержит IP-адрес источника?}
+          \begin{itemize}
+              \item Для адресного ответа: маршрутизатор связывает IP отправителя с его MAC-адресом и высылает ответ \texttt{ARP Reply} направленно (Unicast).
+              \item Для симметричного кэширования: маршрутизатор сразу вносит связку IP-MAC клиента в свою ARP-таблицу, исключая встречный ARP-запрос.
+              \item Для предотвращения конфликтов адресов (Duplicate Address Detection).
+          \end{itemize}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img345_1.png}
+    \caption{Широковещательный ARP-запрос (Destination: ff:ff:ff:ff:ff:ff)}
+    \label{fig:arp-query}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img345_2.png}
+    \caption{Адресный ARP-ответ маршрутизатора (Target MAC определен)}
+    \label{fig:arp-reply}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img345_3.png}
+    \caption{Заголовок Ethernet II исходящего пакета HTTP GET с MAC-адресом шлюза}
+    \label{fig:http-request}
+\end{figure}
+
+% =========================================================================
+% 6. АНАЛИЗ ТРАФИКА УТИЛИТЫ NSLOOKUP
+% =========================================================================
+\newpage
+\section{Анализ трафика утилиты nslookup}
+
+Для исследования прямого взаимодействия с DNS-сервером были выполнены запросы получения адреса узла (запись типа A) и получения серверов имён зоны (запись типа NS):
+
+\begin{lstlisting}
+nslookup vladimir-pakhomov.vlad-server.cloud-ip.cc
+nslookup -type=NS cloud-ip.cc
+\end{lstlisting}
+
+Ответы на вопросы пункта 3.4.6:
+\begin{enumerate}
+    \item \textbf{Чем различается трасса трафика при обычном запросе и запросе с флагом -type=NS?} \\
+          Различие заключается в запрашиваемом типе ресурсной записи и структуре поля ответа:
+          \begin{itemize}
+              \item При стандартном вызове клиент запрашивает запись \texttt{Type: A (Host Address)}. Секция \texttt{Answers} возвращает 32-битный IPv4-адрес целевого хоста \\ (\texttt{82.40.57.125}, рис.~\ref{fig:nslookup-a}).
+              \item При вызове с параметром \texttt{-type=NS} клиент запрашивает запись \texttt{Type: NS (Name Server)}. Секция ответа содержит не IP-адрес, а доменные имена первичных и вторичных серверов имён зоны (рис.~\ref{fig:nslookup-ns}).
+          \end{itemize}
+
+    \item \textbf{Что содержится в поле «Answers» DNS-ответа?} \\
+          В поле \texttt{Answers} содержатся ресурсные записи (Resource Records), включающие: имя узла (\texttt{Name}), тип записи (\texttt{Type}), сетевой класс (\texttt{Class: IN}), время жизни записи в локальном кэше (\texttt{Time to live}), длину поля полезных данных (\texttt{Data length}) и сами возвращенные данные (\texttt{Address} для типа A или \texttt{Name Server} для типа NS).
+
+    \item \textbf{Каковы имена серверов, возвращающих авторитативный отклик?} \\
+          Авторитативным называется ответ от DNS-сервера, официально содержащего мастер-файл зоны (в блоке \texttt{Flags} установлен бит \texttt{Authoritative Answer: 1}). В отклике на запрос \texttt{-type=NS cloud-ip.cc} авторитативными серверами зоны выступают серверы, перечисленные в секции \texttt{Answers} / \texttt{Authoritative nameservers}. Локальный домашний роутер возвращает неавторитативный отклик, пересылая данные из собственного кэша.
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img346_1.png}
+    \caption{Запрос и ответ nslookup типа A с IP-адресом узла}
+    \label{fig:nslookup-a}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img346_2.png}
+    \caption{Запрос и ответ nslookup типа NS со списком серверов имён зоны}
+    \label{fig:nslookup-ns}
+\end{figure}
+
+% =========================================================================
+% 7. АНАЛИЗ FTP-ТРАФИКА
+% =========================================================================
+\newpage
+\section{Анализ FTP-трафика}
+
+Для генерации трафика передачи файлов на виртуальном сервере под управлением Linux был запущен легковесный FTP-сервер на стандартном порту 21, а клиентское скачивание производилось консольной утилитой \texttt{curl}:
+
+\begin{lstlisting}
+curl -O ftp://vladimir-pakhomov.vlad-server.cloud-ip.cc/test_ftp.bin
+\end{lstlisting}
+
+Трафик захватывался в Wireshark с фильтром \texttt{ftp || ftp-data} (рис.~\ref{fig:ftp-session}). Ответы на вопросы:
+\begin{enumerate}
+    \item \textbf{Сколько байт данных содержится в пакете FTP-DATA?} \\
+          В исследованном пакете протокола \texttt{FTP-DATA} полезная нагрузка составляет ровно 500 байт (поле \texttt{TCP segment data: 500 bytes} в заголовке TCP), что соответствует точному размеру переданного файла. При передаче файлов, превышающих максимальный размер сегмента (MSS = 1460 байт), поток данных фрагментируется на серию пакетов по 1460 байт, а остаток передается в завершающем сегменте.
+
+    \item \textbf{Как выбирается порт транспортного уровня, используемый для передачи FTP-пакетов?} \\
+          \begin{itemize}
+              \item Для командного канала (пакеты \texttt{FTP}): сервер всегда слушает фиксированный порт 21/TCP, а клиент использует динамический порт.
+              \item Для канала данных (пакеты \texttt{FTP-DATA}): в активном режиме сервер открывает исходящее соединение с порта 20/TCP на порт клиента, указанный в команде \texttt{PORT}; в используемом пассивном режиме (команда \texttt{PASV}) сервер выделяет произвольный динамический порт и передает его клиенту в ответе \texttt{227 Entering Passive Mode}, после чего клиент сам подключается к указанному порту.
+          \end{itemize}
+
+    \item \textbf{Чем отличаются пакеты FTP от FTP-DATA?}
+          \begin{itemize}
+              \item Назначение: пакеты \texttt{FTP} служат для управления сессией, авторизации и навигации; пакеты \texttt{FTP-DATA} передают исключительно бинарное содержимое файлов или списков каталогов.
+              \item Время жизни сессии: канал управления \texttt{FTP} открыт в течение всего сеанса работы; канал данных \texttt{FTP-DATA} создается динамически только на время пересылки конкретного файла и сразу завершается четырехэтапным закрытием TCP (\texttt{FIN/ACK}).
+              \item Формат: пакеты \texttt{FTP} содержат открытый текст в кодировке ASCII, завершающийся символами \texttt{\textbackslash r\textbackslash n}; пакеты \texttt{FTP-DATA} передают «сырой» массив байтов без служебных метаданных уровня приложений.
+          \end{itemize}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img347_1.png}
+    \caption{Управляющая сессия FTP и сегмент канала данных FTP-DATA}
+    \label{fig:ftp-session}
+\end{figure}
+
+% =========================================================================
+% 8. АНАЛИЗ DHCP-ТРАФИКА
+% =========================================================================
+\newpage
+\section{Анализ DHCP-трафика}
+
+Для вызова процедуры динамического переназначения IP-адреса был настроен фильтр \texttt{bootp}, после чего выполнено освобождение и повторное получение аренды адреса:
+
+\begin{lstlisting}
+sudo dhclient -r && sudo dhclient
+\end{lstlisting}
+
+В окне Wireshark зафиксирована классическая 4-этапная последовательность DORA: Discover, Offer, Request, ACK (рис.~\ref{fig:dhcp-dora}). На рисунке~\ref{fig:dhcp_sequence} представлена временная диаграмма обмена пакетами.
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}[node distance=1.8cm, auto, >=stealth, thick]
+        \node (client) at (0, 0) {\textbf{Клиент (0.0.0.0)}};
+        \node (server) at (8, 0) {\textbf{DHCP-сервер (192.168.3.1)}};
+
+        \draw[thick] (0,-0.4) -- (0,-4.8);
+        \draw[thick] (8,-0.4) -- (8,-4.8);
+
+        \draw[->] (0,-1.0) -- node[above, font=\footnotesize] {1. DHCP Discover (UDP 68 $\rightarrow$ 67, Broadcast)} (8,-1.0);
+        \draw[<-] (0,-2.0) -- node[above, font=\footnotesize] {2. DHCP Offer (UDP 67 $\rightarrow$ 68, Unicast/Broadcast)} (8,-2.0);
+        \draw[->] (0,-3.0) -- node[above, font=\footnotesize] {3. DHCP Request (UDP 68 $\rightarrow$ 67, Broadcast)} (8,-3.0);
+        \draw[<-] (0,-4.0) -- node[above, font=\footnotesize] {4. DHCP ACK (UDP 67 $\rightarrow$ 68, Unicast/Broadcast)} (8,-4.0);
+
+        \node[font=\footnotesize, align=center] at (0,-5.2) {[Адрес 192.168.3.2\\назначен]};
+        \node[font=\footnotesize, align=center] at (8,-5.2) {[Аренда\\зафиксирована]};
+    \end{tikzpicture}
+    \caption{Временная диаграмма процедуры DORA протокола DHCP}
+    \label{fig:dhcp_sequence}
+\end{figure}
+
+Ответы на вопросы пункта 3.4.8:
+\begin{enumerate}
+    \item \textbf{Чем различаются пакеты «DHCP Discover» и «DHCP Request»?} \\
+          \begin{itemize}
+              \item Назначение: \texttt{Discover} является первичным широковещательным зондом для поиска любых активных серверов; \texttt{Request} отправляется после получения \texttt{Offer} и уведомляет сеть о выборе конкретного сервера и подтверждении параметров.
+              \item Опция типа сообщения: в первом пакете передается \texttt{Option 53 = DHCP Discover (1)}, во втором --- \texttt{Option 53 = DHCP Request (3)}.
+              \item Дополнительные опции: пакет \texttt{Request} обязательно включает \\ \texttt{Option 50 (Requested IP Address)} с запрошенным адресом и \texttt{Option 54 (DHCP Server Identifier)} с IP выбранного сервера (рис.~\ref{fig:dhcp-options}).
+          \end{itemize}
+
+    \item \textbf{Как и почему менялись MAC- и IP-адреса источника и назначения?} \\
+          \begin{itemize}
+              \item \texttt{Discover}: $\text{Src IP} = 0.0.0.0$, $\text{Dst IP} = 255.255.255.255$, $\text{Dst MAC} = \text{ff:ff:ff:ff:ff:ff}$. Клиент не имеет IP-адреса и шлет широковещательный запрос всем узлам.
+              \item \texttt{Offer}: $\text{Src IP} = 192.168.3.1$, $\text{Dst IP} = 255.255.255.255$ (или $192.168.3.2$), сервер направляет предложение, указывая аппаратный MAC клиента в поле \texttt{chaddr}.
+              \item \texttt{Request}: $\text{Src IP} = 0.0.0.0$, $\text{Dst IP} = 255.255.255.255$. Запрос транслируется широковещательно, чтобы остальные серверы увидели отказ от их предложений.
+              \item \texttt{ACK}: сервер подтверждает закрепление аренды за клиентом.
+          \end{itemize}
+
+    \item \textbf{Каков IP-адрес DHCP-сервера?} \\
+          IP-адрес DHCP-сервера равен \texttt{192.168.3.1} (домашний шлюз), что зафиксировано в заголовке IP и в опции \texttt{DHCP Server Identifier (54)}.
+
+    \item \textbf{Что произойдёт, если очистить фильтр «bootp»?} \\
+          В окне отображения появится весь нефильтрованный сетевой поток (ARP, mDNS, TCP/TLS, фоновые широковещательные пакеты), из-за чего выделить 4 служебных кадра DHCP станет трудно.
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img348_1.png}
+    \caption{Последовательность обмена сообщениями DORA в Wireshark}
+    \label{fig:dhcp-dora}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img348_2.png}
+    \caption{Опции 50 и 54 в структуре пакета DHCP Request}
+    \label{fig:dhcp-options}
+\end{figure}
+
+% =========================================================================
+% 9. АНАЛИЗ ТРАФИКА МЕДИА-СВЯЗИ (П. 3.4.9)
+% =========================================================================
+\newpage
+\section{Анализ трафика мультимедийных приложений}
+
+\subsection{Описание выполненных действий}
+
+В качестве альтернативы клиенту Skype было исследовано современное мультимедийное приложение обмена сообщениями мессенджер ВКонтакте. Было проведено три независимых сеанса захвата сетевого трафика в утилите Wireshark для следующих сценариев:
+\begin{itemize}
+    \item обмен текстовыми сообщениями в чате;
+    \item голосовой аудиозвонок продолжительностью $\sim$20 секунд;
+    \item видеозвонок с включенной веб-камерой продолжительностью $\sim$20 секунд.
+\end{itemize}
+
+Весь пользовательский трафик современного приложения передается в зашифрованном виде (End-to-End или Client-to-Server шифрование поверх TLS/QUIC/SRTP). По этой причине анализ содержимого прикладного уровня невозможен, и исследование производилось на основе анализа метаданных: используемых протоколов транспортного уровня (L4), интенсивности передачи, распределения размеров кадров (Length) и адресов конечных серверов.
+
+\subsection{Ответы на вопросы задания}
+
+\begin{enumerate}
+    \item \textbf{Чем различаются пакеты разных видов трафика (текст, аудио, видео)?}
+
+          Анализ трех независимых дампов трафика показал фундаментальные различия в механизмах передачи данных:
+          \begin{enumerate}
+              \item \textbf{Текстовые сообщения:} передаются по протоколу TCP с шифрованием TLS (порт 443). Обмен с серверами мессенджера происходит кратковременными нерегулярными «всплесками» пакетов \texttt{Application Data} (рис.~\ref{fig:media-text}) исключительно в моменты отправки или получения сообщений. В режиме покоя трафик отсутствует (за исключением редких Keep-Alive пакетов). Такой характер обусловлен требованием 100\% гарантированной доставки данных: потеря символов недопустима, а задержки в сотни миллисекунд незаметны для пользователя.
+              \item \textbf{Аудиозвонок:} сигнальная часть (вызов и согласование сессии) осуществляется через TCP/TLS, однако сам голосовой медиа-поток передается по протоколу UDP (в современных веб-платформах --- стек WebRTC или протокол QUIC поверх UDP). Наблюдается плотный, непрерывный поток небольших пакетов (рис.~\ref{fig:media-audio}) с размером данных 80--250 байт, поступающих через фиксированные интервалы времени ($\approx$20 мс в соответствии с фреймами аудиокодека Opus). Протокол UDP выбран потому, что в реальном времени критична минимальная задержка: потерянный пакет голоса повторно запрашивать бессмысленно, так как звук уже воспроизведен.
+              \item \textbf{Видеозвонок:} медиа-поток видеосвязи также передается по протоколу UDP, однако его характеристики резко меняются. Наблюдается высокоинтенсивный поток пакетов крупного размера (1000--1450 байт, рис.~\ref{fig:media-video}), практически полностью утилизирующих стандартный размер MTU. Битрейт видеосвязи в десятки раз превосходит голосовой поток (от 500 кбит/с до 3 Мбит/с против 30--60 кбит/с у аудио), что обусловлено большим объемом визуальной информации.
+          \end{enumerate}
+
+    \item \textbf{Какой Wireshark-фильтр следует использовать для независимой идентификации трафика разных видов (текст, аудио, видео)?}
+
+          Поскольку прикладное содержимое пакетов зашифровано, фильтрация по строковым маркерам невозможна. Независимая идентификация выполняется в два этапа на основе сетевых метаданных:
+          \begin{enumerate}
+              \item \textbf{Определение пула IP-адресов серверов:} с помощью встроенного инструмента анализа (\textit{Statistics $\rightarrow$ Endpoints $\rightarrow$ IPv4}) выявляются адреса узлов, с которыми взаимодействует приложение: серверы сигнализации и текстовых сообщений (взаимодействуют по TCP) и выделенные медиа-серверы/шлюзы звонков (взаимодействуют по UDP).
+              \item \textbf{Составление селективных фильтров отображения:}
+                    \begin{itemize}
+                        \item \textbf{Для текстовых сообщений:} фильтрация полезных пакетов TCP/TLS к серверам сообщений с отсечением пустых подтверждений квитирования:
+                              \begin{lstlisting}
+tcp.port == 443 && (tcp.len > 0)
+            \end{lstlisting}
+                        \item \textbf{Для голосового трафика (аудио):} выделение UDP-потока пакетов характерного малого размера, соответствующего голосовым кодекам:
+                              \begin{lstlisting}
+udp && (frame.len >= 60 && frame.len <= 300)
+            \end{lstlisting}
+                        \item \textbf{Для видеозвонка:} изоляция высоконагруженного потока UDP-кадров большого размера, заполняющих MTU:
+                              \begin{lstlisting}
+udp && (frame.len > 800)
+            \end{lstlisting}
+                    \end{itemize}
+          \end{enumerate}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img349_1.png}
+    \caption{TCP/TLS-трафик текстовых сообщений}
+    \label{fig:media-text}
+\end{figure}
+
+\newpage
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img349_2.png}
+    \caption{Непрерывный поток UDP-пакетов малого размера при аудиозвонке}
+    \label{fig:media-audio}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img349_3.png}
+    \caption{Высокоинтенсивный поток крупных UDP-пакетов при видеозвонке}
+    \label{fig:media-video}
+\end{figure}
+
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Заключение}}
+\end{center}
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе выполнения лабораторной работы были экспериментально исследованы ключевые механизмы функционирования сетевых протоколов стека TCP/IP с помощью анализатора трафика Wireshark.
+
+На основе проведенных измерений были получены следующие основные результаты:
+\begin{itemize}
+    \item исследована фрагментация IP-пакетов при передаче полезной нагрузки, превышающей размер MTU (1500 байт), и подтверждена математическая модель расчёта количества фрагментов по биту \texttt{More Fragments} и полю \texttt{Fragment Offset};
+    \item изучен алгоритм определения промежуточных узлов утилитой \texttt{traceroute}, базирующийся на пошаговой инкрементации поля TTL и обработке служебных сообщений \texttt{ICMP Time-to-live exceeded};
+    \item проанализирован механизм условного веб-кэширования HTTP \texttt{Conditional GET}: доказано, что при неизменности ресурса сервер возвращает статус \texttt{304 Not Modified} без тела документа, что снижает нагрузку на канал связи;
+    \item изучены процессы рекурсивного разрешения доменных имён DNS и получены списки авторитативных серверов зоны через запросы \texttt{Type: NS};
+    \item доказано, что адресация канального уровня (MAC-адреса) действует локально в пределах одного L2-сегмента сети: кадры, адресованные внешнему серверу, на канальном уровне передаются на MAC-адрес шлюза по умолчанию;
+    \item зафиксирована и визуализирована в виде временной диаграммы четырехэтапная процедура выделения сетевых настроек DHCP (DORA);
+    \item установлены архитектурные различия между передачей текстовых данных (протокол TCP, гарантированная доставка) и трафика реального времени (протокол UDP, непрерывные потоки с фиксированными размерами кадров для минимизации задержек);
+\end{itemize}
+
+Выполненная работа позволила не только закрепить теоретические знания о компьютерных сетях, но и получить глубокое практическое понимание принципов взаимодействия сетевых устройств и протоколов в реальных условиях.
+
+% =========================================================================
+% СПИСОК ЛИТЕРАТУРЫ
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries \MakeUppercase{Список использованной литературы}}
+\end{center}
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННОЙ ЛИТЕРАТУРЫ}
+
+\begin{enumerate}
+    \item Алиев Т. И., Соснин В. В., Шинкарук Д. Н. Компьютерные сети и телекоммуникации: задания и тесты. --- СПб.: Университет ИТМО, 2018. --- 112 с.
+    \item Куроуз Дж., Росс К. Компьютерные сети. Нисходящий подход. --- 6-е изд. --- М.: Эксмо, 2016. --- 912 с.
+\end{enumerate}
+
+\end{document}
