@@ -1,0 +1,972 @@
+\documentclass[a4paper]{article}
+\usepackage[fontsize=12pt]{scrextend}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+% --- Настройка шрифтов и локализации для XeLaTeX ---
+\usepackage{fontspec}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\newfontfamily\cyrillicfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt{Courier New}
+
+% --- Параметры страницы по ГОСТ 7.32-2017 (левое 30 мм, правое 10 мм, верхнее и нижнее по 20 мм) ---
+\usepackage[left=30mm, right=10mm, top=20mm, bottom=20mm]{geometry}
+
+% --- Интервалы и абзацный отступ (1.25 см, 1.5 интервал, выравнивание по ширине) ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Пакеты для таблиц, списков и графики ---
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+
+% Настройка списков: ненумерованные списки оформляются тире по ГОСТ
+\setlist{nosep, leftmargin=\parindent}
+\setlist[itemize]{label=\textendash}
+
+\usepackage{graphicx}
+
+% --- Листинги кода с подсветкой синтаксиса ---
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    columns=flexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    tabsize=4,
+    showstringspaces=false,
+    keywordstyle=\bfseries\color{blue!70!black},
+    commentstyle=\itshape\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=none
+}
+
+% --- Оформление заголовков разделов и подразделов по ГОСТ 7.32-2017 ---
+\usepackage{titlesec}
+
+\titleformat{\section}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesection\quad}
+  {0pt}
+  {}
+
+\titleformat{\subsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsection\quad}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\bfseries\filright}
+  {\hspace{1.25cm}\thesubsubsection\quad}
+  {0pt}
+  {}
+
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% --- Настройка подписей к рисункам и таблицам ---
+\usepackage[tableposition=top,figureposition=bottom]{caption}
+\DeclareCaptionLabelSeparator{emdash}{~---~}
+\captionsetup[figure]{
+  name={Рисунок},
+  labelsep=emdash,
+  font={normalsize},
+  justification=centering,
+  singlelinecheck=true
+}
+\captionsetup[table]{
+  name={Таблица},
+  labelsep=emdash,
+  font={normalsize},
+  justification=raggedright,
+  singlelinecheck=false,
+  margin=0pt
+}
+
+% --- Оглавление по ГОСТ ---
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\makeatletter
+\renewcommand{\@cftmaketoctitle}{}
+\makeatother
+
+\begin{document}
+
+% =========================================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% =========================================================================
+\begin{titlepage}
+  \singlespacing
+  \centering
+  {\small МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}\\
+  {\scriptsize \textbf{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}}\\
+  {\bfseries «НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}\\[0.8cm]
+
+  \textbf{Факультет безопасности информационных технологий}\\[0.6cm]
+
+  \textbf{Направление подготовки: 10.03.01 Информационная безопасность} \\
+  \textbf{Образовательная программа: «Технологии защиты информации»} \\[0.6cm]
+
+  \textbf{Дисциплина:} \\
+  \textit{\textbf{«Технологии и методы программирования»}} \\ [1.2cm]
+
+  {\bfseries ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №5}\\
+  \textit{{\bfseries «Реализация и исследование исторических алгоритмов шифрования: шифр Гронсфельда и табличная шифровка с ключевым словом»}}\\[2.5cm]
+
+  \begin{flushright}
+    \textbf{Выполнил студент:} \\ [0.5em]
+    Пахомов Владимир Юрьевич / \raisebox{-0.3\height}{\includegraphics[width=1.3cm]{sign1.png}} \\
+    {\scriptsize{\textit{ФИО \hspace{2cm} Подпись \hspace{0.3cm}}}} \\ [0.3cm]
+
+    \textbf{Проверил:}\\ [0.5em]
+    Ищенко Алексей Петрович / \underline{\hspace{2.5cm}} \\
+    {\scriptsize{\textit{ФИО \hspace{2.5cm} Подпись \hspace{0.5cm}}}} \\ [1.2cm]
+
+    {\scriptsize \underline{\hspace{4cm}}} \\
+    {\scriptsize \textit{Отметка о выполнении}} \\
+    {\scriptsize \underline{\hspace{4cm}}} \\
+    {\scriptsize \textit{Дата}}
+  \end{flushright}
+
+  \vfill
+  Санкт-Петербург\\
+  2026
+\end{titlepage}
+
+% =========================================================================
+% СОДЕРЖАНИЕ
+% =========================================================================
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\begin{center}
+  {\bfseries СОДЕРЖАНИЕ}
+\end{center}
+\vspace{12pt}
+
+\tableofcontents
+
+% =========================================================================
+% ВВЕДЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries ВВЕДЕНИЕ}
+\end{center}
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+\textbf{Цель работы}: углубленное изучение теоретических основ классической криптографии, математических моделей полиалфавитной замены и блочно-табличной перестановки; программная реализация исследуемых алгоритмов на языке высокого уровня с интерактивным графическим интерфейсом пользователя (GUI), пошаговой визуализацией процессов преобразования данных и анализом криптографической стойкости.
+
+В соответствии с индивидуальным вариантом №~7 (исходя из формулы $(N \pmod{10}) + 1$), где $N=16 ~-$ номер автора в группе), в работе будут реализовываться:
+\begin{itemize}
+  \item Алгоритм №~7: шифр Гронсфельда;
+  \item Алгоритм №~17: табличная шифровка с ключевым словом.
+\end{itemize}
+
+\textbf{Постановка задачи}:
+\begin{enumerate}
+  \item Привести историческую справку, математическое описание и критерии криптостойкости для заданных шифров.
+  \item Сформулировать граничные условия, исключительные ситуации и ограничения предметной области.
+  \item Разработать программу, реализующую режимы зашифрования и расшифрования.
+  \item Провести всестороннее тестирование программы на наборе контрольных текстов.
+\end{enumerate}
+
+% =========================================================================
+% 1. ТЕОРЕТИЧЕСКИЕ ОСНОВЫ И КРИПТОАНАЛИЗ ИССЛЕДУЕМЫХ АЛГОРИТМОВ
+% =========================================================================
+\newpage
+\section{ТЕОРЕТИЧЕСКИЕ ОСНОВЫ И КРИПТОАНАЛИЗ ИССЛЕДУЕМЫХ АЛГОРИТМОВ}
+
+\subsection{Шифр Гронсфельда (Алгоритм №~7)}
+Шифр Гронсфельда представляет собой историческую модификацию полиалфавитного шифра Виженера, предложенную графом Францем фон Гронсфельдом в XVII веке. Основная идея заключалась в упрощении практического использования шифра Виженера военными штабами: вместо громоздкой буквенной таблицы и словесного ключа использовался компактный цифровой ключ.
+
+\subsubsection{Математическая модель}
+Пусть $A = \{a_0, a_1, \dots, a_{M-1}\}$ --- упорядоченный алфавит мощности $M$, $T = (t_0, t_1, \dots, t_{L-1})$ --- открытый текст длины $L$, а $K = (k_0, k_1, \dots, k_{d-1})$ --- цифровой ключ длины $d$, где $k_j \in \{0, 1, \dots, 9\}$.
+
+Процедура зашифрования $i$-го алфавитного символа $t_i$ выражается формулой модульной арифметики:
+\begin{equation}
+  c_i = (t_i + k_{i \pmod d}) \pmod M
+\end{equation}
+
+Процедура расшифрования криптограммы $C = (c_0, c_1, \dots, c_{L-1})$ является строго симметричной:
+\begin{equation}
+  t_i = (c_i - k_{i \pmod d} + M) \pmod M
+\end{equation}
+
+Символы, не входящие в рабочий алфавит (знаки пунктуации, пробелы, цифры), переносятся в выходной поток без изменений, не вызывая сдвига индекса в ключевой последовательности.
+
+\subsubsection{Оценка криптостойкости}
+Криптостойкость шифра Гронсфельда крайне низка с точки зрения современных стандартов:
+\begin{itemize}
+  \item Ограниченный диапазон сдвигов: в отличие от стандартного шифра Виженера, где сдвиг может принимать любое значение от $0$ до $M-1$, в шифре Гронсфельда сдвиг строго ограничен цифрами от 0 до 9, что исключает сдвиги на 10 и более позиций;
+  \item Уязвимость к частотному анализу: при известной длине ключа $d$ криптограмма распадается на $d$ независимых моноалфавитных шифров Цезаря с малым пространством поиска;
+  \item Определение периода: при длине криптограммы, существенно превышающей период $d$, длина ключа легко вычисляется методом Касиски или посредством теста на индекс совпадений Фридмана.
+\end{itemize}
+
+\subsection{Табличная шифровка с ключевым словом (Алгоритм №~17)}
+Табличная маршрутная перестановка с ключевым словом относится к классу перестановочных шифров. В данном методе символы открытого текста не заменяются другими знаками, а меняют свои позиции в соответствии с табличным маршрутом.
+
+\subsubsection{Математическая модель}
+Шифрование выполняется в следующем порядке:
+\begin{enumerate}
+  \item Задается ключевое слово $W = (w_0, w_1, \dots, w_{N-1})$ длины $N$.
+  \item Символам ключа присваиваются ранги $R = (r_0, r_1, \dots, r_{N-1})$, где $r_j \in \{1, \dots, N\}$, полученные путем сортировки по алфавиту букв ключа.
+  \item Открытый текст дополняется до кратности $N$ специальным символом заполнителя (\textit{padding char}, например, символом «\texttt{\_}») и построчно записывается в матрицу размерности $M \times N$, где $M = \lceil L / N \rceil$.
+  \item Криптограмма формируется путем последовательного считывания столбцов матрицы по вертикали сверху вниз в порядке возрастания рангов $r_j$:
+\begin{equation}
+  C = \bigcup_{p=1}^N \mathrm{Column}_{\mathrm{index}(p)}
+\end{equation}
+\end{enumerate}
+
+При дешифровании криптограмма разбивается на $N$ блоков равной длины $M$, блоки распределяются по соответствующим столбцам матрицы согласно рангам ключа, после чего исходный текст восстанавливается путем построчного считывания с последующим усечением концевых символов дополнения.
+
+\subsubsection{Оценка криптостойкости}
+\begin{itemize}
+  \item Сохранение гистограммы частот: перестановочный шифр не искажает частотную характеристику встречаемости одиночных букв алфавита;
+  \item Разрушение биграмм: разделение смежных букв по разным столбцам эффективно разрушает словарные $n$-граммы;
+  \item Уязвимость: при коротких ключах алгоритм подвержен атаке перебором анаграмм и методу решеток. Однако он существенно превосходит по стойкости простые моноалфавитные подстановки.
+\end{itemize}
+
+% =========================================================================
+% 2. ОПРЕДЕЛЕНИЕ ОГРАНИЧЕНИЙ НА РЕШАЕМУЮ ЗАДАЧУ
+% =========================================================================
+\newpage
+\section{ОПРЕДЕЛЕНИЕ ОГРАНИЧЕНИЙ НА РЕШАЕМУЮ ЗАДАЧУ}
+
+При проектировании программы были выделены следующие ограничения:
+\begin{itemize}
+  \item Языковые алфавиты: поддержка русского (33 буквы, включая «Ё/ё») и английского (26 букв) алфавитов с сохранением регистра исходных символов;
+  \item Ключ для шифра Гронсфельда: строгая проверка на наличие хотя бы одной арабской десятичной цифры. Нецифровые символы в строке ключа фильтруются. При отсутствии цифр генерируется исключение;
+  \item Ключ для табличной перестановки: строковая последовательность ненулевой длины. Регистронезависимое упорядочивание столбцов;
+  \item Обработка неалфавитных символов: в шифре Гронсфельда знаки препинания, спецсимволы и цифры переносятся без изменений и не потребляют шаг ключа; в перестановочном шифре сохраняются абсолютно все символы текста (включая пробелы и переводы строк);
+  \item Целостность данных: применение дополнения специальным символом (\texttt{\_}) гарантирует корректность восстановления текстовой матрицы даже при дешифровании файлов неравномерной длины;
+  \item Ограничения по объему визуализации: для предотвращения блокировки GUI при обработке больших файлов отрисовка таблицы ограничивается первыми 300 шагами.
+\end{itemize}
+
+% =========================================================================
+% 3. ПРОГРАММНАЯ РЕАЛИЗАЦИЯ АЛГОРИТМОВ
+% =========================================================================
+\newpage
+\section{ПРОГРАММНАЯ РЕАЛИЗАЦИЯ АЛГОРИТМОВ}
+
+Программная реализация выполнена на языке Python.
+
+\subsection{Реализация шифра Гронсфельда}
+Листинг~\ref{lst:gronsfeld} содержит исходный код класса \texttt{GronsfeldCipher}, поддерживающего независимую обработку русских и английских символов.
+
+\begin{lstlisting}[language=Python, caption={Класс реализации шифра Гронсфельда}, label={lst:gronsfeld}]
+class GronsfeldCipher:
+    RU_LOWER = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+    RU_UPPER = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+    EN_LOWER = "abcdefghijklmnopqrstuvwxyz"
+    EN_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    @classmethod
+    def crypt(cls, text: str, key: str, decrypt: bool = False):
+        digits = [int(c) for c in key if c.isdigit()]
+        if not digits:
+            raise ValueError("Ключ должен содержать хотя бы одну цифру (0-9)!")
+
+        result, steps = [], []
+        key_idx, key_len = 0, len(digits)
+
+        for idx, ch in enumerate(text):
+            shift = digits[key_idx % key_len]
+            actual_shift = -shift if decrypt else shift
+
+            if ch in cls.RU_LOWER:
+                base = cls.RU_LOWER
+                out_ch = base[(base.index(ch) + actual_shift) % len(base)]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (RU low)", out_ch))
+                key_idx += 1
+            elif ch in cls.RU_UPPER:
+                base = cls.RU_UPPER
+                out_ch = base[(base.index(ch) + actual_shift) % len(base)]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (RU up)", out_ch))
+                key_idx += 1
+            elif ch in cls.EN_LOWER:
+                base = cls.EN_LOWER
+                out_ch = base[(base.index(ch) + actual_shift) % len(base)]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (EN low)", out_ch))
+                key_idx += 1
+            elif ch in cls.EN_UPPER:
+                base = cls.EN_UPPER
+                out_ch = base[(base.index(ch) + actual_shift) % len(base)]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (EN up)", out_ch))
+                key_idx += 1
+            else:
+                out_ch = ch
+                steps.append((idx + 1, ch, "-", "Пропуск (спецсимвол)", out_ch))
+
+            result.append(out_ch)
+
+        return "".join(result), steps
+\end{lstlisting}
+
+\subsection{Реализация табличной шифровки с ключевым словом}
+Листинг~\ref{lst:transposition} содержит код класса \texttt{ColumnarTranspositionCipher}, реализующего матричную разметку, вычисление алфавитных приоритетов столбцов и процедуру обратной сборки текста.
+
+\begin{lstlisting}[language=Python, caption={Класс реализации табличной перестановки}, label={lst:transposition}]
+class ColumnarTranspositionCipher:
+    PADDING_CHAR = "_"
+
+    @staticmethod
+    def _get_column_order(key: str):
+        indexed_key = sorted(list(enumerate(key)), key=lambda x: x[1])
+        order = [item[0] for item in indexed_key]
+        ranks = [0] * len(key)
+        for rank, col_idx in enumerate(order, start=1):
+            ranks[col_idx] = rank
+        return order, ranks
+
+    @classmethod
+    def encrypt(cls, text: str, key: str):
+        key = key.strip()
+        if not key:
+            raise ValueError("Ключевое слово не может быть пустым!")
+        if not text:
+            return "", [], []
+
+        k_len = len(key)
+        pad_len = (k_len - (len(text) % k_len)) % k_len
+        padded_text = text + (cls.PADDING_CHAR * pad_len)
+        num_rows = len(padded_text) // k_len
+        grid = [list(padded_text[i * k_len:(i + 1) * k_len]) for i in range(num_rows)]
+
+        order, ranks = cls._get_column_order(key)
+        ciphertext = []
+        for col_idx in order:
+            for r in range(num_rows):
+                ciphertext.append(grid[r][col_idx])
+
+        return "".join(ciphertext), grid, ranks
+
+    @classmethod
+    def decrypt(cls, text: str, key: str):
+        key = key.strip()
+        if not key:
+            raise ValueError("Ключевое слово не может быть пустым!")
+        if not text:
+            return "", [], []
+
+        k_len = len(key)
+        if len(text) % k_len != 0:
+            raise ValueError("Длина шифртекста должна быть кратна длине ключа!")
+
+        num_rows = len(text) // k_len
+        order, ranks = cls._get_column_order(key)
+
+        cols, idx = {}, 0
+        for col_idx in order:
+            cols[col_idx] = text[idx:idx + num_rows]
+            idx += num_rows
+
+        grid = [[""] * k_len for _ in range(num_rows)]
+        for r in range(num_rows):
+            for c in range(k_len):
+                grid[r][c] = cols[c][r]
+
+        plaintext_chars = [grid[r][c] for r in range(num_rows) for c in range(k_len)]
+        result = "".join(plaintext_chars).rstrip(cls.PADDING_CHAR)
+        return result, grid, ranks
+\end{lstlisting}
+
+% =========================================================================
+% 4. РЕАЛИЗАЦИЯ И ОПИСАНИЕ ГРАФИЧЕСКОГО ИНТЕРФЕЙСА
+% =========================================================================
+\newpage
+\section{РЕАЛИЗАЦИЯ И ОПИСАНИЕ ГРАФИЧЕСКОГО ИНТЕРФЕЙСА}
+
+Графический интерфейс разработан на основе фреймворка PyQt6.
+
+\subsection{Структура оконного интерфейса}
+Главное окно приложения включает в себя функциональные блоки (Рисунок~\ref{fig:main_window_scheme}):
+\begin{itemize}
+  \item Верхняя панель заголовка с кнопкой «Описание алгоритмов», вызывающей интерактивное модальное справочное руководство;
+  \item Переключатель вкладок: «Шифр Гронсфельда» и «Табличная шифровка с ключевым словом»;
+  \item Блок настройки параметров: поле редактирования ключа и выпадающий список предустановленных тестов;
+  \item Двухоконная панель данных: поля редактирования исходного текста и отображения криптограммы с кнопками файлового экспорта/импорта («Из файла», «В файл») и кнопкой копирования данных из результата в исходный текст;
+  \item Блок визуализации: интерактивная таблица, динамически генерирующая протокол шифрования.
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_ui.png}
+  \caption{Главное окно приложения и элементы управления интерфейса}
+  \label{fig:main_window_scheme}
+\end{figure}
+
+\subsection{Интерактивная визуализация}
+Для наглядной демонстрации механизмов работы криптосистем в приложении реализованы визуализаторы:
+\begin{itemize}
+  \item Для шифра Гронсфельда: посимвольная таблица, в которой для каждого символа отображается индекс, входная литера, величина сдвига, смещение в алфавите и итоговый зашифрованный символ;
+  \item Для табличной перестановки: матрица перестановок, заголовки столбцов которой содержат буквы ключа, первая строка отражает порядок считывания.
+\end{itemize}
+
+% =========================================================================
+% 5. ТЕСТИРОВАНИЕ И РЕЗУЛЬТАТЫ ЭКСПЕРИМЕНТОВ
+% =========================================================================
+\newpage
+\section{ТЕСТИРОВАНИЕ И РЕЗУЛЬТАТЫ ЭКСПЕРИМЕНТОВ}
+
+В соответствии с требованиями методических указаний выполнено тестирование программы на 4 наборах контрольных данных.
+
+\subsection{Тестовые наборы данных}
+\begin{enumerate}
+  \item \textbf{Тест 1 (Повторяющиеся буквы)}: текст с предельно малым алфавитным разнообразием (3--4 буквы):
+  \begin{center}
+    \texttt{"АААББВВААА БББВВАА ВВВААБББ АБАВБАВБ!"}
+  \end{center}
+  \item \textbf{Тест 2 (Панграмма)}: текст, включающий все буквы русского алфавита:
+  \begin{center}
+    \texttt{"Съешь же ещё этих мягких французских булок, да выпей чаю."}
+  \end{center}
+  \item \textbf{Тест 3 (Смешанный русско-английский текст)}:
+  \begin{center}
+    \texttt{"Security Безопасность 2026: Information Protection \& Шифрование Данных."}
+  \end{center}
+  \item \textbf{Тест 4 (Словарный короткий тест)}:
+  \begin{center}
+    \texttt{"ПРОГРАММИРОВАНИЕ"}
+  \end{center}
+\end{enumerate}
+
+\subsection{Результаты работы алгоритма Гронсфельда}
+Для тестирования шифра Гронсфельда использован цифровой ключ \texttt{"31415"}. Сводные результаты представлены в таблице~\ref{tab:gronsfeld_tests}. Пример работы программы представлен на рисунке~\ref{fig:gronsfeld_screen}.
+
+\begin{table}[h!]
+  \caption{Результаты тестирования шифра Гронсфельда (ключ: 31415)}
+  \label{tab:gronsfeld_tests}
+  \small
+  \centering
+  \begin{tabularx}{\textwidth}{|X|X|c|}
+    \hline
+    \textbf{Исходный текст} & \textbf{Зашифрованный текст} & \textbf{Дешифрование} \\
+    \hline
+    АААББВВААА БББВВАА ВВВААБББ АБАВБАВБ! & ГБДВЁЕГДБЕ ДВЕГЖГБ ЁГЖГБЕВЁ ГВДГЁГГЕ! & Идентично исходному \\
+    \hline
+    Съешь же ещё этих мягких французских булок, да выпей чаю. & Фыищб йё иък аумц свдойъ чсдоыцихлнш вчмун, ед гатён шеб. & Идентично исходному \\
+    \hline
+    Security Безопасность 2026: Information Protection \& Шифрование Данных. & Vfgvwluc Вйкпубцрпхуб 2026: Lojpwpbxjtq Qvpyhdxjtq \& Щмххсгдонз Едотюц. & Идентично исходному \\
+    \hline
+    ПРОГРАММИРОВАНИЕ & ТСТДХГНРЙХСГДОНЗ & Идентично исходному \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_gronsfeld.png}
+  \caption{Визуализация посимвольного преобразования шифра Гронсфельда}
+  \label{fig:gronsfeld_screen}
+\end{figure}
+
+\newpage
+
+\subsection{Результаты табличной перестановки с ключевым словом}
+Для тестирования табличной перестановки использовано ключевое слово \texttt{"ПАРОЛЬ"} (длина 6, порядок считывания столбцов по алфавиту: \texttt{А(1) -> Л(2) -> О(3) -> П(4) -> Р(5) -> Ь(6)}). Результаты приведены в таблице~\ref{tab:transposition_tests}. Пример работы программы представлен на рисунке~\ref{fig:transp_screen}.
+
+\begin{table}[h!]
+  \caption{Результаты тестирования табличной перестановки (ключ: ПАРОЛЬ)}
+  \label{tab:transposition_tests}
+  \small
+  \centering
+  \begin{tabularx}{\textwidth}{|X|X|c|}
+    \hline
+    \textbf{Исходный текст} & \textbf{Зашифрованный текст} & \textbf{Дешифрование} \\
+    \hline
+    АААББВВААА БББВВАА ВВВААБББ АБАВБАВБ! & ААБВБВ\_Б АААВ\_БАВВ А\_АВБ БА!ААВВББ\_ВБААББ\_ & Идентично исходному \\
+    \hline
+    ПРОГРАММИРОВАНИЕ & РМНРО\_ГРЕПМАОИИАВ\_ & Идентично исходному \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_transposition.png}
+  \caption{Матричная сетка перестановки с отображением приоритета столбцов}
+  \label{fig:transp_screen}
+\end{figure}
+
+\newpage
+
+\subsection{Проверка встроенной справочной системы}
+При вызове диалогового окна помощи отображается структурированное руководство с исторической справкой и аналитическим разбором криптостойкости (Рисунок~\ref{fig:help_dialog}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.5\textwidth]{fig_help.png}
+  \caption{Окно контекстной помощи и руководства пользователя}
+  \label{fig:help_dialog}
+\end{figure}
+
+% =========================================================================
+% ЗАКЛЮЧЕНИЕ
+% =========================================================================
+\newpage
+\begin{center}
+  {\bfseries ЗАКЛЮЧЕНИЕ}
+\end{center}
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В ходе выполнения лабораторной работы были изучены теоретические основы и специфика практического применения классических криптографических алгоритмов замены и перестановки.
+
+\textbf{Основные результаты работы}:
+\begin{enumerate}
+  \item Проведен теоретический и историко-криптографический анализ шифра Гронсфельда (полиалфавитная подстановка) и табличной маршрутной шифровки с ключевым словом (блочная перестановка).
+  \item Разработан законченный программный комплекс на языке Python 3 с использованием фреймворка графического интерфейса PyQt6.
+  \item Реализована поддержка двуязычной обработки (русский и латинский алфавиты) с полным сохранением регистра букв и неалфавитной пунктуации.
+  \item Спроектирован специализированный графический интерфейс с пошаговой интерактивной табличной визуализацией математических смещений и матричной перестановки.
+  \item Реализован механизм импорта/экспорта данных через файлы текстового формата и двусторонний обмен между буферами.
+  \item Выполнена верификация корректности шифрования и дешифрования на наборе из четырех типовых сценариев с различной энтропией текста (включая панграммы и многоязычные строки), подтвердившая полную обратимость алгоритмов и корректность обработки граничных условий.
+\end{enumerate}
+
+
+\newpage
+
+% =========================================================================
+% ПРИЛОЖЕНИЕ А: ИСХОДНЫЙ КОД
+% =========================================================================
+\newpage
+\begin{center}
+    {\bfseries ПРИЛОЖЕНИЕ А}\\[6pt]
+    {\bfseries Листинги исходного кода программы}
+\end{center}
+\addcontentsline{toc}{section}{ПРИЛОЖЕНИЕ А Листинги исходного кода программного комплекса}
+
+\subsection*{Листинг 1. Исходный код программы main.py}
+\begin{lstlisting}[language=Python]
+import sys
+from PyQt6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QTabWidget, QVBoxLayout,
+    QHBoxLayout, QLabel, QTextEdit, QLineEdit, QPushButton,
+    QFileDialog, QMessageBox, QGroupBox, QComboBox, QTableWidget,
+    QTableWidgetItem, QHeaderView, QSplitter
+)
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont, QColor
+
+
+class GronsfeldCipher:
+    RU_LOWER = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+    RU_UPPER = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+    EN_LOWER = "abcdefghijklmnopqrstuvwxyz"
+    EN_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    @classmethod
+    def crypt(cls, text: str, key: str, decrypt: bool = False):
+        digits = [int(c) for c in key if c.isdigit()]
+        if not digits:
+            raise ValueError("Ключ для шифра Гронсфельда должен содержать хотя бы одну цифру (0-9)!")
+
+        result = []
+        steps = []
+        key_idx = 0
+        key_len = len(digits)
+
+        for idx, ch in enumerate(text):
+            shift = digits[key_idx % key_len]
+            actual_shift = -shift if decrypt else shift
+
+            if ch in cls.RU_LOWER:
+                base = cls.RU_LOWER
+                new_idx = (base.index(ch) + actual_shift) % len(base)
+                out_ch = base[new_idx]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (RU low)", out_ch))
+                key_idx += 1
+            elif ch in cls.RU_UPPER:
+                base = cls.RU_UPPER
+                new_idx = (base.index(ch) + actual_shift) % len(base)
+                out_ch = base[new_idx]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (RU up)", out_ch))
+                key_idx += 1
+            elif ch in cls.EN_LOWER:
+                base = cls.EN_LOWER
+                new_idx = (base.index(ch) + actual_shift) % len(base)
+                out_ch = base[new_idx]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (EN low)", out_ch))
+                key_idx += 1
+            elif ch in cls.EN_UPPER:
+                base = cls.EN_UPPER
+                new_idx = (base.index(ch) + actual_shift) % len(base)
+                out_ch = base[new_idx]
+                steps.append((idx + 1, ch, str(shift), f"{'+' if not decrypt else '-'}{shift} (EN up)", out_ch))
+                key_idx += 1
+            else:
+                out_ch = ch
+                steps.append((idx + 1, ch, "-", "Пропуск (спецсимвол)", out_ch))
+
+            result.append(out_ch)
+
+        return "".join(result), steps
+
+
+class ColumnarTranspositionCipher:
+    PADDING_CHAR = "_"
+
+    @staticmethod
+    def _get_column_order(key: str):
+        indexed_key = sorted(list(enumerate(key)), key=lambda x: x[1])
+        order = [item[0] for item in indexed_key]
+        
+        ranks = [0] * len(key)
+        for rank, col_idx in enumerate(order, start=1):
+            ranks[col_idx] = rank
+        return order, ranks
+
+    @classmethod
+    def encrypt(cls, text: str, key: str):
+        key = key.strip()
+        if not key:
+            raise ValueError("Ключевое слово не может быть пустым!")
+        if not text:
+            return "", [], []
+
+        k_len = len(key)
+        remainder = len(text) % k_len
+        pad_len = (k_len - remainder) % k_len
+        padded_text = text + (cls.PADDING_CHAR * pad_len)
+
+        num_rows = len(padded_text) // k_len
+        grid = [list(padded_text[i * k_len:(i + 1) * k_len]) for i in range(num_rows)]
+
+        order, ranks = cls._get_column_order(key)
+
+        ciphertext = []
+        for col_idx in order:
+            for r in range(num_rows):
+                ciphertext.append(grid[r][col_idx])
+
+        return "".join(ciphertext), grid, ranks
+
+    @classmethod
+    def decrypt(cls, text: str, key: str):
+        key = key.strip()
+        if not key:
+            raise ValueError("Ключевое слово не может быть пустым!")
+        if not text:
+            return "", [], []
+
+        k_len = len(key)
+        if len(text) % k_len != 0:
+            raise ValueError("Длина шифртекста должна быть кратна длине ключа!")
+
+        num_rows = len(text) // k_len
+        order, ranks = cls._get_column_order(key)
+
+        cols = {}
+        idx = 0
+        for col_idx in order:
+            cols[col_idx] = text[idx:idx + num_rows]
+            idx += num_rows
+
+        grid = [[""] * k_len for _ in range(num_rows)]
+        for r in range(num_rows):
+            for c in range(k_len):
+                grid[r][c] = cols[c][r]
+
+        plaintext_chars = []
+        for r in range(num_rows):
+            for c in range(k_len):
+                plaintext_chars.append(grid[r][c])
+
+        result = "".join(plaintext_chars).rstrip(cls.PADDING_CHAR)
+        return result, grid, ranks
+
+
+PRESET_EXAMPLES = {
+    "1. Мало букв (3-4 повторяющиеся буквы)": 
+        "АААББВВААА БББВВАА ВВВААБББ АБАВБАВБ!",
+    "2. Все буквы разные (Панграмма)": 
+        "Съешь же ещё этих мягких французских булок, да выпей чаю.",
+    "3. Смешанный русско-английский текст": 
+        "Security Безопасность 2026: Information Protection & Шифрование Данных.",
+    "4. Простой короткий тест": 
+        "ПРОГРАММИРОВАНИЕ"
+}
+
+
+class CipherTab(QWidget):
+    def __init__(self, cipher_type: str):
+        super().__init__()
+        self.cipher_type = cipher_type
+        self.init_ui()
+
+    def init_ui(self):
+        main_layout = QVBoxLayout(self)
+
+
+        ctrl_group = QGroupBox("Параметры и тестовые данные")
+        ctrl_layout = QHBoxLayout(ctrl_group)
+
+        if self.cipher_type == "gronsfeld":
+            key_label = "Цифровой ключ:"
+            default_key = "31415"
+        else:
+            key_label = "Ключевое слово:"
+            default_key = "ПАРОЛЬ"
+
+        self.key_edit = QLineEdit(default_key)
+        ctrl_layout.addWidget(QLabel(key_label))
+        ctrl_layout.addWidget(self.key_edit)
+
+        self.preset_combo = QComboBox()
+        self.preset_combo.addItem("-- Выберите тестовый пример --")
+        for name in PRESET_EXAMPLES.keys():
+            self.preset_combo.addItem(name)
+        self.preset_combo.currentIndexChanged.connect(self.load_preset)
+
+        ctrl_layout.addWidget(QLabel("Примеры:"))
+        ctrl_layout.addWidget(self.preset_combo)
+        main_layout.addWidget(ctrl_group)
+
+
+        io_widget = QWidget()
+        io_layout = QHBoxLayout(io_widget)
+        io_layout.setContentsMargins(0, 0, 0, 0)
+
+    
+        in_group = QGroupBox("Исходный текст")
+        in_vbox = QVBoxLayout(in_group)
+        self.in_text = QTextEdit()
+        self.in_text.setPlaceholderText("Введите текст или выберите пример выше...")
+        in_btn_layout = QHBoxLayout()
+        btn_open = QPushButton("📂 Из файла")
+        btn_open.clicked.connect(self.load_from_file)
+        btn_clear = QPushButton("🗑 Очистить")
+        btn_clear.clicked.connect(self.in_text.clear)
+        in_btn_layout.addWidget(btn_open)
+        in_btn_layout.addWidget(btn_clear)
+        in_vbox.addWidget(self.in_text)
+        in_vbox.addLayout(in_btn_layout)
+
+
+        out_group = QGroupBox("Результат")
+        out_vbox = QVBoxLayout(out_group)
+        self.out_text = QTextEdit()
+        self.out_text.setReadOnly(True)
+        out_btn_layout = QHBoxLayout()
+        btn_save = QPushButton("💾 В файл")
+        btn_save.clicked.connect(self.save_to_file)
+        btn_copy = QPushButton("◀")
+        btn_copy.clicked.connect(self.copy_to_input)
+        out_btn_layout.addWidget(btn_save)
+        out_btn_layout.addWidget(btn_copy)
+        out_vbox.addWidget(self.out_text)
+        out_vbox.addLayout(out_btn_layout)
+
+        io_layout.addWidget(in_group)
+        io_layout.addWidget(btn_copy)
+        io_layout.addWidget(out_group)
+        main_layout.addWidget(io_widget)
+
+
+        vis_group = QGroupBox("Пошаговая визуализация работы алгоритма")
+        vis_vbox = QVBoxLayout(vis_group)
+        self.table_vis = QTableWidget()
+        vis_vbox.addWidget(self.table_vis)
+        main_layout.addWidget(vis_group)
+
+
+        btn_layout = QHBoxLayout()
+        btn_encrypt = QPushButton("🔒 Зашифровать")
+        btn_encrypt.setStyleSheet("background-color: #2e7d32; color: white; font-weight: bold; padding: 7px; font-size: 13px;")
+        btn_encrypt.clicked.connect(lambda: self.process(decrypt=False))
+
+        btn_decrypt = QPushButton("🔓 Расшифровать")
+        btn_decrypt.setStyleSheet("background-color: #1565c0; color: white; font-weight: bold; padding: 7px; font-size: 13px;")
+        btn_decrypt.clicked.connect(lambda: self.process(decrypt=True))
+
+        btn_layout.addWidget(btn_encrypt)
+        btn_layout.addWidget(btn_decrypt)
+        main_layout.addLayout(btn_layout)
+
+    def load_preset(self):
+        choice = self.preset_combo.currentText()
+        if choice in PRESET_EXAMPLES:
+            self.in_text.setText(PRESET_EXAMPLES[choice])
+
+    def load_from_file(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Открыть текстовый файл", "", "Текстовые файлы (*.txt);;Все файлы (*)")
+        if path:
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    self.in_text.setText(f.read())
+            except Exception as e:
+                QMessageBox.critical(self, "Ошибка", f"Не удалось прочитать файл:\n{e}")
+
+    def save_to_file(self):
+        text = self.out_text.toPlainText()
+        if not text:
+            QMessageBox.warning(self, "Предупреждение", "Нет результата для сохранения!")
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Сохранить файл", "output.txt", "Текстовые файлы (*.txt);;Все файлы (*)")
+        if path:
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+                QMessageBox.information(self, "Успех", "Файл сохранён!")
+            except Exception as e:
+                QMessageBox.critical(self, "Ошибка", f"Не удалось сохранить файл:\n{e}")
+
+    def copy_to_input(self):
+        self.in_text.setText(self.out_text.toPlainText())
+
+    def process(self, decrypt: bool):
+        text = self.in_text.toPlainText()
+        key = self.key_edit.text()
+
+        if not text:
+            QMessageBox.warning(self, "Внимание", "Поле исходного текста пустое!")
+            return
+
+        try:
+            if self.cipher_type == "gronsfeld":
+                res, steps = GronsfeldCipher.crypt(text, key, decrypt=decrypt)
+                self.out_text.setText(res)
+                self.visualize_gronsfeld(steps)
+            else:
+                if decrypt:
+                    res, grid, ranks = ColumnarTranspositionCipher.decrypt(text, key)
+                else:
+                    res, grid, ranks = ColumnarTranspositionCipher.encrypt(text, key)
+                self.out_text.setText(res)
+                self.visualize_transposition(key, ranks, grid)
+
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка выполнения", str(e))
+
+    def visualize_gronsfeld(self, steps):
+        self.table_vis.clear()
+        self.table_vis.setColumnCount(5)
+        self.table_vis.setHorizontalHeaderLabels([
+            "№", "Символ", "Цифра ключа", "Смещение алфавита", "Результат"
+        ])
+
+        show_steps = steps[:300]
+        self.table_vis.setRowCount(len(show_steps))
+
+        for row, step in enumerate(show_steps):
+            for col in range(5):
+                item = QTableWidgetItem(str(step[col]))
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if col == 4:
+                    item.setBackground(QColor("#8ab68c"))
+                    item.setFont(QFont("Arial", 10, QFont.Weight.Bold))
+                elif col == 2:
+                    item.setBackground(QColor("#6791b4"))
+                self.table_vis.setItem(row, col, item)
+
+        self.table_vis.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+
+    def visualize_transposition(self, key, ranks, grid):
+        self.table_vis.clear()
+        k_len = len(key)
+        self.table_vis.setColumnCount(k_len)
+
+        headers = [f"Ключ: '{key[i]}'" for i in range(k_len)]
+        self.table_vis.setHorizontalHeaderLabels(headers)
+
+        num_grid_rows = len(grid)
+        self.table_vis.setRowCount(num_grid_rows + 1)
+
+        for c in range(k_len):
+            rank_item = QTableWidgetItem(f"Порядок: #{ranks[c]}")
+            rank_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            rank_item.setBackground(QColor("#d3b96a"))
+            rank_item.setFont(QFont("Arial", 9, QFont.Weight.Bold))
+            self.table_vis.setItem(0, c, rank_item)
+
+        for r in range(num_grid_rows):
+            for c in range(k_len):
+                char = grid[r][c]
+                display_char = "␣ (пробел)" if char == " " else char
+                item = QTableWidgetItem(display_char)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                item.setFont(QFont("Consolas", 11, QFont.Weight.Bold))
+                if char == ColumnarTranspositionCipher.PADDING_CHAR:
+                    item.setBackground(QColor("#ff828f"))
+                self.table_vis.setItem(r + 1, c, item)
+
+        row_labels = ["Очередь считывания"] + [f"Строка {i+1}" for i in range(num_grid_rows)]
+        self.table_vis.setVerticalHeaderLabels(row_labels)
+        self.table_vis.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Лабораторная №5")
+        self.resize(1050, 750)
+        self.init_ui()
+
+    def init_ui(self):
+        central = QWidget()
+        self.setCentralWidget(central)
+        main_layout = QVBoxLayout(central)
+
+        header_layout = QHBoxLayout()
+        title_label = QLabel("Демонстрация и визуализация исторических шифров")
+        title_label.setFont(QFont("Arial", 12, QFont.Weight.Bold))
+        btn_help = QPushButton("📖 Описание алгоритмов")
+        btn_help.clicked.connect(self.show_help)
+        header_layout.addWidget(title_label)
+        header_layout.addStretch()
+        header_layout.addWidget(btn_help)
+        main_layout.addLayout(header_layout)
+
+        tabs = QTabWidget()
+        tabs.addTab(CipherTab("gronsfeld"), "Шифр Гронсфельда")
+        tabs.addTab(CipherTab("transposition"), "Табличная шифровка с ключевым словом")
+        main_layout.addWidget(tabs)
+
+    def show_help(self):
+        help_text = (
+            "<h3>Лабораторная работа №5: Исторические шифры</h3>"
+            "<p><b>Вариант 7:</b> Шифр Гронсфельда (№7) и Табличная перестановка (№17).</p>"
+            "<hr>"
+            "<h4>1. Шифр Гронсфельда (Алгоритм № 7)</h4>"
+            "<p><b>Принцип:</b> Каждая буква сдвигается по алфавиту циклически на величину очередной цифры ключа (0–9). "
+            "В таблице визуализации подробно отображается шаг каждого символа.</p>"
+            "<p><b>Криптостойкость:</b> Низкая. Из-за малого диапазона сдвигов (0–9) легко вскрывается частотным анализом.</p>"
+            "<hr>"
+            "<h4>2. Табличная шифровка с ключевым словом (Алгоритм № 17)</h4>"
+            "<p><b>Принцип:</b> Текст записывается по строкам в таблицу. Столбцы упорядочиваются по алфавиту букв ключевого слова "
+            "и считываются в полученном порядке (в визуализации строка «Очередь считывания» показывает приоритет).</p>"
+            "<p><b>Криптостойкость:</b> Средняя для ручных шифров. Частотный спектр букв сохраняется, но биграммы разрушаются.</p>"
+        )
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Справка")
+        msg.setTextFormat(Qt.TextFormat.RichText)
+        msg.setText(help_text)
+        msg.exec()
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    win = MainWindow()
+    win.show()
+    sys.exit(app.exec())
+\end{lstlisting}
+
+
+\end{document}
